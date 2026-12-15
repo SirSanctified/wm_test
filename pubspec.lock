@@ -754,6 +754,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  wm_ui:
+    dependency: "direct main"
+    description:
+      path: "packages/wm_ui"
+      relative: true
+    source: path
+    version: "0.0.1"
   xdg_directories:
     dependency: transitive
     description:
