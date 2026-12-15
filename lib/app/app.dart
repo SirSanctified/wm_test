@@ -1,10 +1,21 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:wm_ui/wm_ui.dart';
 
 import '../core/bloc/settings_cubit.dart';
-import '../app/tab_shell.dart';
+import '../core/models/card/card_repository.dart';
+import '../core/models/activity/transaction_repository.dart';
+import '../core/models/kyc/kyc_repository.dart';
+import '../core/models/kyc/photo_vault.dart';
+import '../core/models/security/pin_repository.dart';
+import '../core/models/security/secret_store.dart';
+import '../core/models/card/wallet_provisioning_service.dart';
+import '../core/models/card/wiremit_card.dart';
+import '../core/models/wallet/wallet_repository.dart';
+import 'tab_shell.dart';
 
 /// The root widget, and the composition root: the one place that decides
 /// which implementation each interface gets. Swap a mock for a real API
@@ -15,25 +26,77 @@ import '../app/tab_shell.dart';
 class WiremitApp extends StatelessWidget {
   /// Everything here is created in main: [settings] must be loaded before
   /// the first frame, and the others share one secure store.
-  const WiremitApp({super.key, required this.settings});
+  const WiremitApp({
+    super.key,
+    required this.settings,
+    required this.secrets,
+    required this.pins,
+    required this.vault,
+  });
 
   final SettingsCubit settings;
+  final SecretStore secrets;
+  final PinRepository pins;
+  final PhotoVault vault;
+
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [BlocProvider<SettingsCubit>.value(value: settings)],
-      child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
-        selector: (state) => state.themeMode,
-        builder: (context, themeMode) {
-          return MaterialApp(
-            title: 'Wiremit',
-            debugShowCheckedModeBanner: false,
-            theme: WmTheme.light(),
-            darkTheme: WmTheme.dark(),
-            themeMode: themeMode,
-            home: const TabShell(),
-          );
-        },
+    return MultiRepositoryProvider(
+      providers: [
+        // .value: main created these, so the providers share them but
+        // don't own them.
+        RepositoryProvider<PinRepository>.value(value: pins),
+        RepositoryProvider<PhotoVault>.value(value: vault),
+        // Keep your existing AuthRepository line if it differs from this.
+        RepositoryProvider<KycRepository>(
+          create: (_) => MockKycRepository(secrets),
+        ),
+        RepositoryProvider<WalletRepository>(
+          create: (_) => MockWalletRepository(
+            () =>
+                rootBundle.loadString('assets/mock/wallet.json', cache: false),
+          ),
+        ),
+        RepositoryProvider<TransactionRepository>(
+          create: (_) => MockTransactionRepository(
+            () => rootBundle.loadString(
+              'assets/mock/transactions.json',
+              cache: false,
+            ),
+          ),
+        ),
+        RepositoryProvider<CardRepository>(
+          create: (context) => MockCardRepository(
+            secrets,
+            wallets: context.read<WalletRepository>(),
+          ),
+        ),
+        RepositoryProvider<WalletProvisioningService>(
+          // The pretend phone has the wallet its platform would have.
+          create: (_) => MockWalletProvisioningService(
+            wallet: switch (defaultTargetPlatform) {
+              TargetPlatform.iOS => PhoneWallet.apple,
+              TargetPlatform.android => PhoneWallet.google,
+              _ => null,
+            },
+          ),
+        ),
+      ],
+      child: MultiBlocProvider(
+        providers: [BlocProvider<SettingsCubit>.value(value: settings)],
+        child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
+          selector: (state) => state.themeMode,
+          builder: (context, themeMode) {
+            return MaterialApp(
+              title: 'Wiremit',
+              debugShowCheckedModeBanner: false,
+              theme: WmTheme.light(),
+              darkTheme: WmTheme.dark(),
+              themeMode: themeMode,
+              home: const TabShell(),
+            );
+          },
+        ),
       ),
     );
   }
