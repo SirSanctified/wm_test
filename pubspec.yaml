@@ -1,0 +1,41 @@
+name: wm_test
+description: "A new Flutter project."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  camera: ^0.12.2
+  cryptography: ^2.9.0
+  file_picker: ^13.6.3
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.3
+  flutter_secure_storage: ^11.2.0
+  local_auth: ^3.0.3
+  material_ui: ^1.1.0
+  permission_handler: ^13.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+
+  # The SIL Open Font License has to travel with the font. WmFonts loads it
+  # from here into Flutter's licence page.
+  assets:
+    - assets/fonts/OFL.txt
