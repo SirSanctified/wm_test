@@ -7,3 +7,4 @@ export 'src/theme/wm_metrics.dart';
 export 'src/theme/wm_theme.dart';
 export 'src/theme/wm_tokens.dart';
 export 'src/theme/wm_type.dart';
+export 'src/components/wm_status_pill.dart';
