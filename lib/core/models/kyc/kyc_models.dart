@@ -1,7 +1,7 @@
 /// The plain values the identity check is made of. The vocabulary shared by the repository, the vault and the app.
 library;
 
-import '../validators/upload_rules.dart';
+import '../../validators/upload_rules.dart';
 
 enum DocumentType {
   passport(needsBack: false, widthMm: 125, heightMm: 88),

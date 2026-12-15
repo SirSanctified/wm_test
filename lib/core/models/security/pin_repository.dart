@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../validators/pin_rules.dart';
+import '../../validators/pin_rules.dart';
 import 'pin_hasher.dart';
 import 'secret_store.dart';
 

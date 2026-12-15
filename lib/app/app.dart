@@ -15,6 +15,11 @@ import '../core/models/security/secret_store.dart';
 import '../core/models/card/wallet_provisioning_service.dart';
 import '../core/models/card/wiremit_card.dart';
 import '../core/models/wallet/wallet_repository.dart';
+import '../services/camera_service.dart';
+import '../services/file_picker_service.dart';
+import '../services/permission_service.dart';
+import '../services/biometrics_service.dart';
+import '../services/platform_info.dart';
 import 'tab_shell.dart';
 
 /// The root widget, and the composition root: the one place that decides
@@ -47,7 +52,16 @@ class WiremitApp extends StatelessWidget {
         // don't own them.
         RepositoryProvider<PinRepository>.value(value: pins),
         RepositoryProvider<PhotoVault>.value(value: vault),
-        // Keep your existing AuthRepository line if it differs from this.
+        RepositoryProvider<PermissionService>(
+          create: (_) => const PermissionHandlerService(),
+        ),
+        RepositoryProvider<CameraService>(
+          create: (_) => const PluginCameraService(),
+        ),
+
+        RepositoryProvider<FilePickService>(
+          create: (_) => const PluginFilePickService(),
+        ),
         RepositoryProvider<KycRepository>(
           create: (_) => MockKycRepository(secrets),
         ),
@@ -80,6 +94,12 @@ class WiremitApp extends StatelessWidget {
               _ => null,
             },
           ),
+        ),
+        RepositoryProvider<BiometricService>(
+          create: (_) => LocalAuthBiometricService(),
+        ),
+        RepositoryProvider<PlatformInfo>(
+          create: (_) => const ChannelPlatformInfo(),
         ),
       ],
       child: MultiBlocProvider(

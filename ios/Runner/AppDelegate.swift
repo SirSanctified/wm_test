@@ -12,5 +12,26 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let platformInfo = FlutterMethodChannel(
+      name: "rwizi/platform_info",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    platformInfo.setMethodCallHandler { call, result in
+      guard call.method == "describe" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let device = UIDevice.current
+      var info: [String: Any] = [
+        "model": device.model,
+        "os": device.systemName,
+        "osVersion": device.systemVersion,
+      ]
+      if let version = Bundle.main.object(
+        forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+        info["appVersion"] = version
+      }
+      result(info)
+    }
   }
 }

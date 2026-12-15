@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Wiremit uses the camera to photograph your ID and take a selfie, to confirm it's you.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Wiremit uses Face ID to unlock the app instead of your PIN. Sending money still needs your PIN.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
