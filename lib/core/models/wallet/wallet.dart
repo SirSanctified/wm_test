@@ -1,4 +1,4 @@
-/// The GBP wallet as the JSON has it.
+/// The USD wallet as the JSON has it.
 class WalletDto {
   const WalletDto({
     required this.holderFirstName,
@@ -42,7 +42,7 @@ class WalletDto {
   final String cardLast4;
 }
 
-/// Tendai's USD wallet: the balance, today's rate and fee, and the Rwizi
+/// Tendai's USD wallet: the balance, today's rate and fee, and the Wiremit
 /// debit card that spends from it.
 final class Wallet {
   const Wallet({

@@ -137,7 +137,7 @@ final class TransferDto extends TransactionDto {
   /// What left the balance: send plus fee.
   final int totalCents;
 
-  /// GBP to USD, like "1.2684". A string, so it's never rounded by a double.
+  /// A string, so it's never rounded by a double.
   final String rate;
 
   /// What the recipient gets, in US cents.

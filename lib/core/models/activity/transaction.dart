@@ -48,7 +48,7 @@ sealed class Transaction {
 
   TransactionType get type;
 
-  /// How this moved the GBP balance, in pence: negative for money out.
+  /// How this moved the USD balance, in pence: negative for money out.
   /// Zero when it failed, because a failed transfer is refunded and a
   /// declined top-up never arrived.
   int get balanceChangeCents;
@@ -81,7 +81,7 @@ final class Transfer extends Transaction {
   /// What left the balance: send plus fee.
   final int totalCents;
 
-  /// GBP to USD, like "1.2684". Kept as text: the app shows it and never
+  /// Kept as text: the app shows it and never
   /// recalculates with it, because [receiveCents] is already exact.
   final String rate;
 

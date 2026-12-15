@@ -1,6 +1,6 @@
 /// What makes a PIN acceptable.
 abstract final class PinRules {
-  /// Every Rwizi PIN is exactly this many digits.
+  /// Every Wiremit PIN is exactly this many digits.
   static const int length = 6;
 
   static final RegExp _sixDigits = RegExp(r'^\d{6}$');
