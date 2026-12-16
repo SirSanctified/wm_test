@@ -20,8 +20,8 @@ import 'package:wm_ui/wm_ui.dart';
 /// The radius the designs use for tiles and quick-action squares.
 const double _tileRadius = 18;
 
-/// Home: the balance, quick actions, identity and card tiles, and the
-/// newest transactions.
+/// Home: the balance, quick actions, the identity tile (until verified),
+/// the card tile, and the newest transactions.
 ///
 /// It lives in the Home tab, which the shell keeps alive, so the cubit is
 /// created once and survives tab switches.
@@ -335,6 +335,13 @@ class _StatusTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final verified = context.select(
+      (IdentityCubit cubit) => cubit.state == IdentityStatus.verified,
+    );
+    // Once verified there's nothing left to do about identity, so the tile
+    // goes and Profile shows the status as a row.
+    if (verified) return _CardTile(last4: cardLast4);
+
     // IntrinsicHeight + stretch: both tiles take the taller one's height
     // when a label wraps at large text sizes.
     return IntrinsicHeight(
@@ -383,7 +390,8 @@ class _IdentityTile extends StatelessWidget {
     final VoidCallback? onTap = switch (status) {
       IdentityStatus.notStarted ||
       IdentityStatus.rejected => () => _startVerification(context),
-      IdentityStatus.verified => () => AppTabs.go(context, AppTab.profile),
+      // Not shown once verified (see _StatusTiles).
+      IdentityStatus.verified => null,
       IdentityStatus.inReview => null,
     };
 

@@ -38,8 +38,6 @@ extension TransactionDtoMapping on TransactionDto {
         sendCents: dto.sendCents,
         feeCents: dto.feeCents,
         totalCents: dto.totalCents,
-        rate: dto.rate,
-        receiveCents: dto.receiveCents,
         events: List<TransferEvent>.unmodifiable([
           for (final event in dto.events)
             TransferEvent(type: event.type, at: time(event.at)),

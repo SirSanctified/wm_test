@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:developer' as developer;
 
@@ -50,13 +51,23 @@ Future<void> main() async {
   // Await the saved theme before the first frame: no light-to-dark flash.
   final settings = await SettingsCubit.load(SecureSettingsStore(storage));
 
+  final pins = SecurePinRepository(secrets);
+  // First run only. Not awaited: hashing is slow on purpose, and nothing
+  // asks for the PIN in the first seconds.
+  unawaited(
+    PracticePin.ensure(pins).catchError((Object error, StackTrace stack) {
+      developer.log(
+        'Saving the practice PIN failed',
+        name: 'security',
+        error: error,
+        stackTrace: stack,
+        level: 1000,
+      );
+    }),
+  );
+
   runApp(
-    WiremitApp(
-      settings: settings,
-      secrets: secrets,
-      pins: SecurePinRepository(secrets),
-      vault: vault,
-    ),
+    WiremitApp(settings: settings, secrets: secrets, pins: pins, vault: vault),
   );
 }
 

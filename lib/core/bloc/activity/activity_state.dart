@@ -65,7 +65,7 @@ final class ActivityItem extends ActivityEntry {
   int get hashCode => row.hashCode;
 }
 
-/// The sand card at the top: "Sent in December £373.98, 2 transfers,
+/// The sand card at the top: "Sent in December $373.98, 2 transfers,
 /// 1 failed, refunded". Failed transfers were refunded, so they're counted
 /// but not added to the total.
 @immutable
@@ -81,7 +81,7 @@ final class MonthSummary {
   /// "Sent in December".
   final String title;
 
-  /// "£373.98".
+  /// "$373.98".
   final String amount;
 
   /// "373 pounds 98", for screen readers.

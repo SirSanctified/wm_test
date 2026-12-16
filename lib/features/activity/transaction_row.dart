@@ -97,7 +97,7 @@ final class TransactionRow {
   /// "Mobile wallet · Today, 09:12".
   final String subtitle;
 
-  /// "−£151.99" or "+£500.00".
+  /// "−$151.99" or "+$500.00".
   final String amount;
   final TransactionStatus status;
   final RowAvatar avatar;

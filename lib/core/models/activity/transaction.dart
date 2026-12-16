@@ -1,5 +1,5 @@
 /// The activity domain: what the app works with once the JSON is parsed.
-/// Times are real [DateTime]s in UTC, and money is whole pence and cents.
+/// Times are real [DateTime]s in UTC, and money is whole US cents.
 library;
 
 enum TransactionType { transfer, topUp }
@@ -48,7 +48,7 @@ sealed class Transaction {
 
   TransactionType get type;
 
-  /// How this moved the USD balance, in pence: negative for money out.
+  /// How this moved the USD balance, in cents: negative for money out.
   /// Zero when it failed, because a failed transfer is refunded and a
   /// declined top-up never arrived.
   int get balanceChangeCents;
@@ -65,8 +65,6 @@ final class Transfer extends Transaction {
     required this.sendCents,
     required this.feeCents,
     required this.totalCents,
-    required this.rate,
-    required this.receiveCents,
     required this.events,
     this.note,
     this.expectedBy,
@@ -74,19 +72,13 @@ final class Transfer extends Transaction {
 
   final Recipient recipient;
 
-  /// What the recipient is sent, in pence.
+  /// What the recipient is sent, in US cents. Sent as dollars, so it is
+  /// also what they get: there is no conversion.
   final int sendCents;
   final int feeCents;
 
   /// What left the balance: send plus fee.
   final int totalCents;
-
-  /// Kept as text: the app shows it and never
-  /// recalculates with it, because [receiveCents] is already exact.
-  final String rate;
-
-  /// What the recipient gets, in US cents.
-  final int receiveCents;
 
   /// The status timeline, oldest first.
   final List<TransferEvent> events;

@@ -341,9 +341,11 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = WmTokens.of(context);
     final failed = summary.failedLabel;
+    // The brand card, like Home's balance: its own text colours, so nothing
+    // here is drawn in the same colour as the card behind it.
     final muted = WmType.caption.copyWith(
       fontWeight: FontWeight.w700,
-      color: tokens.text,
+      color: tokens.onBrandMuted,
     );
 
     return Padding(
@@ -358,7 +360,7 @@ class _SummaryCard extends StatelessWidget {
         child: ExcludeSemantics(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: tokens.text,
+              color: tokens.brand,
               borderRadius: BorderRadius.circular(WmRadius.card),
             ),
             child: Padding(
@@ -380,6 +382,7 @@ class _SummaryCard extends StatelessWidget {
                           style: WmType.title.copyWith(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
+                            color: tokens.onBrand,
                           ),
                         ),
                       ],
@@ -459,7 +462,9 @@ class _RowCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_cardRadius),
           side: selected
-              ? BorderSide(color: tokens.primary, width: 2)
+              // The text-green, like a focus ring: the bright green is
+              // 2.1:1 on a light card, under the 3:1 an edge needs.
+              ? BorderSide(color: tokens.primaryText, width: 2)
               : BorderSide(color: tokens.line),
         ),
         child: TransactionTile(

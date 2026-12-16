@@ -1,5 +1,5 @@
 /// The activity feature's DTOs: the transactions JSON, typed but not yet
-/// interpreted. Times and the rate stay strings here; the mapper turns them
+/// interpreted. Times stay strings here; the mapper turns them
 /// into domain models.
 library;
 
@@ -61,8 +61,6 @@ sealed class TransactionDto {
           'sendCents': final int sendCents,
           'feeCents': final int feeCents,
           'totalCents': final int totalCents,
-          'rate': final String rate,
-          'receiveCents': final int receiveCents,
           'events': final List<Object?> events,
         } =>
           TransferDto(
@@ -75,8 +73,6 @@ sealed class TransactionDto {
             sendCents: sendCents,
             feeCents: feeCents,
             totalCents: totalCents,
-            rate: rate,
-            receiveCents: receiveCents,
             events: _listOf(events, EventDto.fromJson),
             note: json['note'] as String?,
             expectedBy: json['expectedBy'] as String?,
@@ -121,8 +117,6 @@ final class TransferDto extends TransactionDto {
     required this.sendCents,
     required this.feeCents,
     required this.totalCents,
-    required this.rate,
-    required this.receiveCents,
     required this.events,
     this.note,
     this.expectedBy,
@@ -130,18 +124,13 @@ final class TransferDto extends TransactionDto {
 
   final RecipientDto recipient;
 
-  /// What the recipient is sent, in pence.
+  /// What the recipient is sent, in US cents. Sent as dollars, so it is
+  /// also what they get: there is no conversion.
   final int sendCents;
   final int feeCents;
 
   /// What left the balance: send plus fee.
   final int totalCents;
-
-  /// A string, so it's never rounded by a double.
-  final String rate;
-
-  /// What the recipient gets, in US cents.
-  final int receiveCents;
 
   /// The status timeline, oldest first.
   final List<EventDto> events;
