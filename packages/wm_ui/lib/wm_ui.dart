@@ -23,3 +23,4 @@ export 'src/components/wm_card_tile.dart';
 export 'src/components/wm_rows.dart';
 export 'src/components/wm_detail_rows.dart';
 export 'src/components/wm_tip_list.dart';
+export 'src/gallery/wm_gallery.dart';

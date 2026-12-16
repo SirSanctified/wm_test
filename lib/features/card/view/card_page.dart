@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,15 +8,17 @@ import 'package:wm_test/core/models/card/wallet_provisioning_service.dart';
 import 'package:wm_test/core/models/card/wiremit_card.dart';
 import 'package:wm_ui/wm_ui.dart';
 
+import '../../../core/models/security/pin_repository.dart';
 import '../../../core/ui/snack.dart';
+import '../../confirm_pin.dart';
 import '../../otp/view/otp_page.dart';
 import '../bloc/card_cubit.dart';
 import '../wallet_text.dart';
 import 'wallet_result_page.dart';
 import 'wallet_sheet.dart';
 
-/// The Wiremit Visa card: its picture, its phone-wallet status and the way
-/// to add it, freezing, and (later) the card number.
+/// Your card: the Wiremit Visa card's picture, quick actions (freeze, show
+/// details, limits), the phone wallet, and the payment switches.
 ///
 /// Opened from Home's card tile, inside the Home tab. CardCubit is
 /// app-wide (see app.dart), so this screen only reads and asks it.
@@ -26,6 +30,90 @@ class CardPage extends StatefulWidget {
 }
 
 class _CardPageState extends State<CardPage> {
+  /// The full number and CVV while they're showing, null otherwise. Kept
+  /// here, not in CardCubit, so they're never logged, and gone when the
+  /// screen closes.
+  CardDetails? _details;
+  bool _fetchingDetails = false;
+  Timer? _hideTimer;
+
+  /// Hides the details when the app goes to the background, so they're not
+  /// in the app switcher's snapshot or waiting when the phone is unlocked.
+  late final AppLifecycleListener _lifecycle;
+
+  /// How long the details stay before they hide themselves.
+  static const Duration _detailsShownFor = Duration(seconds: 30);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: _hideDetails);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _hideTimer?.cancel();
+    _details = null;
+    super.dispose();
+  }
+
+  /// Show details asks for the PIN first; Hide details just hides.
+  Future<void> _toggleDetails() async {
+    if (_details != null) return _hideDetails();
+    if (_fetchingDetails) return;
+
+    final pin = await confirmPin(
+      context,
+      title: 'Enter your PIN',
+      message:
+          'We ask for it before showing your card number. Practice app: '
+          'the PIN is ${PracticePin.value}.',
+    );
+    if (!mounted) return;
+    switch (pin) {
+      case WmPinAccepted():
+        break;
+      case WmPinTooManyTries():
+        showSnack(
+          context,
+          'Too many wrong PINs. Your card details stay hidden.',
+        );
+        return;
+      case null:
+        return; // Cancelled.
+    }
+
+    setState(() => _fetchingDetails = true);
+    final details = await context.read<CardCubit>().getDetails();
+    if (!mounted) return;
+    setState(() {
+      _fetchingDetails = false;
+      _details = details;
+    });
+    if (details == null) {
+      showSnack(context, 'We couldn’t load your card details. Try again.');
+      return;
+    }
+    _hideTimer?.cancel();
+    _hideTimer = Timer(_detailsShownFor, _hideDetails);
+  }
+
+  void _hideDetails() {
+    _hideTimer?.cancel();
+    if (mounted && _details != null) setState(() => _details = null);
+  }
+
+  Future<void> _setControl(CardControl control, bool on) async {
+    final ok = await context.read<CardCubit>().setControl(control, on);
+    if (!mounted || ok) return;
+    final what = switch (control) {
+      CardControl.contactless => 'contactless',
+      CardControl.online => 'online',
+    };
+    showSnack(context, 'We couldn’t change $what payments. Try again.');
+  }
+
   /// Adding, in the order the platforms expect:
   /// 1. Wiremit checks it's really them: a one-time code sent by SMS.
   /// 2. The wallet's own sheet: the card, the terms, Agree. Simulated.
@@ -91,7 +179,7 @@ class _CardPageState extends State<CardPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Wiremit card',
+          'Your card',
           style: WmType.title.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w800,
@@ -109,10 +197,13 @@ class _CardPageState extends State<CardPage> {
           ),
           CardLoad.ready => _Body(
             state: state,
+            details: _details,
+            fetchingDetails: _fetchingDetails,
             onAdd: _add,
             onFreeze: _setFrozen,
-            onShowNumber: () =>
-                showSnack(context, 'Showing the card number isn\'t built yet.'),
+            onDetails: _toggleDetails,
+            onLimits: () => showSnack(context, 'Card limits aren’t built yet.'),
+            onControl: _setControl,
           ),
         },
       ),
@@ -123,19 +214,30 @@ class _CardPageState extends State<CardPage> {
 class _Body extends StatelessWidget {
   const _Body({
     required this.state,
+    required this.details,
+    required this.fetchingDetails,
     required this.onAdd,
     required this.onFreeze,
-    required this.onShowNumber,
+    required this.onDetails,
+    required this.onLimits,
+    required this.onControl,
   });
 
   final CardState state;
+  final CardDetails? details;
+  final bool fetchingDetails;
   final VoidCallback onAdd;
   final ValueChanged<bool> onFreeze;
-  final VoidCallback onShowNumber;
+  final VoidCallback onDetails;
+  final VoidCallback onLimits;
+  final void Function(CardControl control, bool on) onControl;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = WmTokens.of(context);
     final card = state.card!;
+    final details = this.details;
+
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -150,18 +252,37 @@ class _Body extends StatelessWidget {
             WmCardTile(
               last4: card.last4,
               holderName: card.holderName,
+              expiry: card.expiry,
+              number: details?.number,
+              cvv: details?.cvv,
               statusLabel: card.frozen ? 'Frozen' : 'Active',
               frozen: card.frozen,
             ),
+            if (details != null) ...[
+              const SizedBox(height: WmSize.xs),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  'Hides again in 30 seconds. Never share these details.',
+                  textAlign: TextAlign.center,
+                  style: WmType.caption.copyWith(color: tokens.textSecondary),
+                ),
+              ),
+            ],
+            const SizedBox(height: WmSize.md),
+            _QuickActions(
+              frozen: card.frozen,
+              freezing: state.freezing,
+              detailsShown: details != null,
+              fetchingDetails: fetchingDetails,
+              onFreeze: onFreeze,
+              onDetails: onDetails,
+              onLimits: onLimits,
+            ),
             const SizedBox(height: WmSize.md),
             _WalletSection(state: state, onAdd: onAdd),
-            const SizedBox(height: WmSize.md),
-            _Controls(
-              frozen: card.frozen,
-              busy: state.freezing,
-              onFreeze: onFreeze,
-              onShowNumber: onShowNumber,
-            ),
+            const SizedBox(height: WmSize.lg),
+            _PaymentControls(state: state, onControl: onControl),
           ],
         ),
       ),
@@ -366,7 +487,7 @@ class _AppleWalletRow extends StatelessWidget {
                       dimension: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        color: tokens.primary,
+                        color: tokens.primaryText,
                       ),
                     )
                   else
@@ -385,35 +506,190 @@ class _AppleWalletRow extends StatelessWidget {
   }
 }
 
-class _Controls extends StatelessWidget {
-  const _Controls({
+/// Freeze, Show details and Limits: the card's everyday actions, one tap
+/// each, under the card as in the designs.
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({
     required this.frozen,
-    required this.busy,
+    required this.freezing,
+    required this.detailsShown,
+    required this.fetchingDetails,
     required this.onFreeze,
-    required this.onShowNumber,
+    required this.onDetails,
+    required this.onLimits,
   });
 
   final bool frozen;
-  final bool busy;
+  final bool freezing;
+  final bool detailsShown;
+  final bool fetchingDetails;
   final ValueChanged<bool> onFreeze;
-  final VoidCallback onShowNumber;
+  final VoidCallback onDetails;
+  final VoidCallback onLimits;
 
   @override
   Widget build(BuildContext context) {
-    return WmRowGroup(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        WmSwitchRow(
-          label: 'Freeze card',
-          subtitle: frozen ? 'Card payments are paused.' : null,
-          value: frozen,
-          onChanged: busy ? null : onFreeze,
+        Expanded(
+          child: _QuickAction(
+            icon: Icons.ac_unit_rounded,
+            label: frozen ? 'Unfreeze' : 'Freeze',
+            semanticsLabel: 'Freeze card',
+            toggled: frozen,
+            busy: freezing,
+            onTap: () => onFreeze(!frozen),
+          ),
         ),
-        WmLinkRow(
-          label: 'Show card number',
-          value: 'Needs your PIN',
-          onTap: onShowNumber,
+        Expanded(
+          child: _QuickAction(
+            icon: detailsShown
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            label: detailsShown ? 'Hide details' : 'Show details',
+            semanticsLabel: detailsShown
+                ? 'Hide card details'
+                : 'Show card details. Needs your PIN',
+            selected: detailsShown,
+            busy: fetchingDetails,
+            onTap: onDetails,
+          ),
+        ),
+        Expanded(
+          child: _QuickAction(
+            icon: Icons.tune_rounded,
+            label: 'Limits',
+            semanticsLabel: 'Card limits',
+            onTap: onLimits,
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+    this.toggled,
+    this.selected = false,
+    this.busy = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  /// For an on/off action like Freeze: read out as a switch's state.
+  final bool? toggled;
+
+  /// Drawn on: filled with the tint.
+  final bool selected;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WmTokens.of(context);
+    final on = selected || (toggled ?? false);
+
+    return Semantics(
+      button: true,
+      enabled: !busy,
+      toggled: toggled,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        borderRadius: BorderRadius.circular(WmRadius.card),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: WmSize.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: WmMotion.of(context),
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: on ? t.primaryTint : t.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: on ? t.primaryText : t.line,
+                    width: WmSize.border,
+                  ),
+                ),
+                child: busy
+                    ? SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: t.primaryText,
+                        ),
+                      )
+                    : Icon(
+                        icon,
+                        size: 22,
+                        color: on ? t.onPrimaryTint : t.text,
+                      ),
+              ),
+              const SizedBox(height: WmSize.xs),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: WmType.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: t.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The Card section: switch off one kind of payment without freezing the
+/// whole card.
+class _PaymentControls extends StatelessWidget {
+  const _PaymentControls({required this.state, required this.onControl});
+
+  final CardState state;
+  final void Function(CardControl control, bool on) onControl;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = state.card!;
+    // One at a time, so a slow server can't leave the two out of step.
+    final idle = state.savingControl == null;
+    final paused = card.frozen ? 'Paused while your card is frozen.' : null;
+
+    return WmSection(
+      title: 'Card',
+      child: WmRowGroup(
+        children: [
+          WmSwitchRow(
+            label: 'Contactless payments',
+            subtitle: paused,
+            value: card.contactless,
+            onChanged: idle
+                ? (on) => onControl(CardControl.contactless, on)
+                : null,
+          ),
+          WmSwitchRow(
+            label: 'Online payments',
+            subtitle: paused,
+            value: card.online,
+            onChanged: idle ? (on) => onControl(CardControl.online, on) : null,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -444,7 +720,7 @@ class _Loading extends StatelessWidget {
 enum _Debug { failNextAdd, apple, google, noWallet, freezeOffline }
 
 /// Debug builds with the mocks only: rehearse a failed add, try each
-/// platform's flow on one phone, and make freezing fail.
+/// platform's flow on one phone, and make the card service fail.
 class _DebugMenu extends StatelessWidget {
   const _DebugMenu();
 
@@ -483,8 +759,9 @@ class _DebugMenu extends StatelessWidget {
             cards.simulateOffline = !cards.simulateOffline;
             say(
               cards.simulateOffline
-                  ? 'freezing will fail until you switch this off.'
-                  : 'freezing works again.',
+                  ? 'freezing, the payment switches and card details will '
+                        'fail until you switch this off.'
+                  : 'the card service works again.',
             );
         }
       },

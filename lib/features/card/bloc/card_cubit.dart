@@ -120,6 +120,44 @@ class CardCubit extends Cubit<CardState> {
     }
   }
 
+  /// Switches contactless or online payments on or off. Like [setFrozen],
+  /// the switch moves at once and moves back if the server says no.
+  /// Returns whether it worked.
+  Future<bool> setControl(CardControl control, bool on) async {
+    final card = state.card;
+    if (card == null || state.savingControl != null) return false;
+    if (card.allows(control) == on) return true;
+
+    emit(
+      state.copyWith(
+        savingControl: () => control,
+        card: card.withControl(control, on),
+      ),
+    );
+    try {
+      await _cards.setControl(control, on);
+      return true;
+    } on Exception catch (error, stackTrace) {
+      addError(error, stackTrace);
+      if (!isClosed) emit(state.copyWith(card: card)); // put it back
+      return false;
+    } finally {
+      if (!isClosed) emit(state.copyWith(savingControl: () => null));
+    }
+  }
+
+  /// The full number and CVV, or null if they couldn't be fetched. Handed
+  /// straight to the caller and never emitted: every state is logged. The
+  /// caller asks for the PIN first.
+  Future<CardDetails?> getDetails() async {
+    try {
+      return await _cards.getDetails();
+    } on Exception catch (error, stackTrace) {
+      addError(error, stackTrace);
+      return null;
+    }
+  }
+
   @override
   Future<void> close() async {
     await _subscription?.cancel();

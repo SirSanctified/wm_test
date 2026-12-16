@@ -7,6 +7,7 @@ class WalletDto {
     required this.balanceCents,
     required this.feeCents,
     required this.cardLast4,
+    required this.cardExpiry,
   });
 
   factory WalletDto.fromJson(Map<String, Object?> json) {
@@ -17,6 +18,7 @@ class WalletDto {
       'balanceCents': final int balanceCents,
       'feeCents': final int feeCents,
       'cardLast4': final String cardLast4,
+      'cardExpiry': final String cardExpiry,
     }) {
       return WalletDto(
         holderFirstName: holderFirstName,
@@ -25,6 +27,7 @@ class WalletDto {
         balanceCents: balanceCents,
         feeCents: feeCents,
         cardLast4: cardLast4,
+        cardExpiry: cardExpiry,
       );
     }
     throw const FormatException('WalletDto: unexpected shape');
@@ -36,6 +39,7 @@ class WalletDto {
   final int balanceCents;
   final int feeCents;
   final String cardLast4;
+  final String cardExpiry;
 }
 
 /// Tendai's USD wallet: the balance, the transfer fee, and the Wiremit Visa
@@ -50,6 +54,7 @@ final class Wallet {
     required this.balanceCents,
     required this.feeCents,
     required this.cardLast4,
+    required this.cardExpiry,
   });
 
   final String holderFirstName;
@@ -61,6 +66,9 @@ final class Wallet {
   /// The flat fee per transfer, in US cents.
   final int feeCents;
   final String cardLast4;
+
+  /// As printed on the card: "08/29".
+  final String cardExpiry;
 
   /// "TM".
   String get initials => [holderFirstName, holderLastName]
@@ -75,7 +83,8 @@ final class Wallet {
       other.holderLastName == holderLastName &&
       other.balanceCents == balanceCents &&
       other.feeCents == feeCents &&
-      other.cardLast4 == cardLast4;
+      other.cardLast4 == cardLast4 &&
+      other.cardExpiry == cardExpiry;
 
   @override
   int get hashCode => Object.hash(
@@ -84,6 +93,7 @@ final class Wallet {
     balanceCents,
     feeCents,
     cardLast4,
+    cardExpiry,
   );
 }
 
@@ -98,6 +108,7 @@ extension WalletDtoMapping on WalletDto {
       balanceCents: balanceCents,
       feeCents: feeCents,
       cardLast4: cardLast4,
+      cardExpiry: cardExpiry,
     );
   }
 }

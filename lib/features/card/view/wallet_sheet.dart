@@ -75,6 +75,7 @@ class SimulatedWalletSheet extends StatelessWidget {
               child: WmCardTile(
                 last4: card.last4,
                 holderName: card.holderName,
+                expiry: card.expiry,
                 statusLabel: 'Active',
               ),
             ),

@@ -6,7 +6,8 @@ import '../theme/wm_type.dart';
 
 import 'wm_skeleton.dart';
 
-/// The Wiremit card as a picture: active, frozen or loading.
+/// The Wiremit Visa card as a picture: active, frozen or loading, with its
+/// number masked or, after the PIN, shown in full with the CVV.
 ///
 /// It only draws what it's given: the app decides the status words, so the
 /// gallery can show every state without the app's models.
@@ -15,6 +16,9 @@ class WmCardTile extends StatelessWidget {
     required this.last4,
     required this.holderName,
     required this.statusLabel,
+    this.expiry,
+    this.number,
+    this.cvv,
     this.frozen = false,
     this.kindLabel = 'DEBIT',
     super.key,
@@ -25,6 +29,9 @@ class WmCardTile extends StatelessWidget {
     : last4 = '',
       holderName = '',
       statusLabel = '',
+      expiry = null,
+      number = null,
+      cvv = null,
       frozen = false,
       kindLabel = '',
       _loading = true;
@@ -36,7 +43,20 @@ class WmCardTile extends StatelessWidget {
 
   /// The chip at the top right: "Active", "Frozen".
   final String statusLabel;
+
+  /// "08/29", at the bottom right. Without it, [kindLabel] shows there.
+  final String? expiry;
+
+  /// The full number, "4000 1200 0004 4147", once the person has asked to
+  /// see it. Null shows it masked.
+  final String? number;
+
+  /// Shown beside the expiry while [number] is.
+  final String? cvv;
+
   final bool frozen;
+
+  /// "DEBIT". Read out with the card, and printed when there's no [expiry].
   final String kindLabel;
   final bool _loading;
 
@@ -60,11 +80,20 @@ class WmCardTile extends StatelessWidget {
     final t = WmTokens.of(context);
     const tabular = [FontFeature.tabularFigures()];
 
+    final number = this.number;
+    final cvv = this.cvv;
+    final expiry = this.expiry;
+
     return Semantics(
       container: true,
-      label:
-          'Wiremit Visa ${kindLabel.toLowerCase()} card ending $last4, '
-          '$holderName, $statusLabel',
+      label: [
+        'Wiremit Visa ${kindLabel.toLowerCase()} card',
+        number == null ? 'ending $last4' : 'number $number',
+        holderName,
+        if (expiry != null) 'expires $expiry',
+        if (cvv != null) 'CVV $cvv',
+        statusLabel,
+      ].join(', '),
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: WmMotion.of(context),
@@ -133,7 +162,7 @@ class WmCardTile extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            '•••• $last4',
+                            number ?? '•••• •••• •••• $last4',
                             style: WmType.title.copyWith(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
@@ -154,7 +183,13 @@ class WmCardTile extends StatelessWidget {
                                 style: _small(t),
                               ),
                             ),
-                            Text(kindLabel, style: _small(t)),
+                            Text(
+                              [
+                                if (cvv != null) 'CVV $cvv',
+                                expiry ?? kindLabel,
+                              ].join('   '),
+                              style: _small(t).copyWith(fontFeatures: tabular),
+                            ),
                           ],
                         ),
                       ],

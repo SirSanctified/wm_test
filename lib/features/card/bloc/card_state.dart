@@ -27,6 +27,7 @@ final class CardState {
     this.adding = false,
     this.failureCode,
     this.freezing = false,
+    this.savingControl,
   });
 
   final CardLoad load;
@@ -43,6 +44,9 @@ final class CardState {
 
   /// A freeze or unfreeze is on its way to the server.
   final bool freezing;
+
+  /// The payment switch on its way to the server, if any.
+  final CardControl? savingControl;
 
   WalletStatus get walletStatus {
     if (card?.inWallet ?? false) return WalletStatus.added;
@@ -69,6 +73,7 @@ final class CardState {
     String? failureCode,
     bool clearFailure = false,
     bool? freezing,
+    CardControl? Function()? savingControl,
   }) {
     return CardState(
       load: load ?? this.load,
@@ -77,6 +82,9 @@ final class CardState {
       adding: adding ?? this.adding,
       failureCode: clearFailure ? null : failureCode ?? this.failureCode,
       freezing: freezing ?? this.freezing,
+      savingControl: savingControl != null
+          ? savingControl()
+          : this.savingControl,
     );
   }
 
@@ -89,6 +97,7 @@ final class CardState {
       adding: adding,
       failureCode: failureCode,
       freezing: freezing,
+      savingControl: savingControl,
     );
   }
 
@@ -100,11 +109,19 @@ final class CardState {
       other.wallet == wallet &&
       other.adding == adding &&
       other.failureCode == failureCode &&
-      other.freezing == freezing;
+      other.freezing == freezing &&
+      other.savingControl == savingControl;
 
   @override
-  int get hashCode =>
-      Object.hash(load, card, wallet, adding, failureCode, freezing);
+  int get hashCode => Object.hash(
+    load,
+    card,
+    wallet,
+    adding,
+    failureCode,
+    freezing,
+    savingControl,
+  );
 
   @override
   String toString() => 'CardState($load, $walletStatus, $card)';
