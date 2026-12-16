@@ -33,8 +33,10 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = WmTokens.of(context);
+    // A void amount is marked by its strikethrough and Failed chip, so it can
+    // stay readable: textSecondary, not a faded text colour.
     final amountColor = row.isVoid
-        ? tokens.text.withAlpha(80)
+        ? tokens.textSecondary
         : row.isCredit
         ? tokens.successText
         : tokens.text;
@@ -65,7 +67,7 @@ class TransactionTile extends StatelessWidget {
                   row.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: WmType.caption.copyWith(color: tokens.successText),
+                  style: WmType.caption.copyWith(color: tokens.textSecondary),
                 ),
               ],
             ),
@@ -129,10 +131,12 @@ class TransactionAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = WmTokens.of(context);
     final (fill, ink) = switch (palette) {
-      RowPalette.green => (tokens.primaryTint, tokens.primary),
+      // Each ink is the token documented for text on its tint. The bright
+      // primary green is a fill only: on Jagged Ice it's about 1.6:1.
+      RowPalette.green => (tokens.primaryTint, tokens.primaryText),
       RowPalette.amber => (tokens.warningTint, tokens.warningText),
-      RowPalette.neutral => (tokens.disabledFill, tokens.disabledText),
-      RowPalette.red => (tokens.errorTint, tokens.error),
+      RowPalette.neutral => (tokens.surfaceMuted, tokens.textSecondary),
+      RowPalette.red => (tokens.errorTint, tokens.errorText),
     };
     return Container(
       width: size,

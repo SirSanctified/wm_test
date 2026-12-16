@@ -41,3 +41,5 @@ flutter:
   # from here into Flutter's licence page.
   assets:
     - assets/fonts/OFL.txt
+    # The seeded data the mock repositories read through rootBundle.
+    - assets/mock/

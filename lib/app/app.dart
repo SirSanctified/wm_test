@@ -20,6 +20,8 @@ import '../services/file_picker_service.dart';
 import '../services/permission_service.dart';
 import '../services/biometrics_service.dart';
 import '../services/platform_info.dart';
+import '../features/card/bloc/card_cubit.dart';
+import '../features/kyc/bloc/identity_cubit.dart';
 import 'tab_shell.dart';
 
 /// The root widget, and the composition root: the one place that decides
@@ -103,7 +105,19 @@ class WiremitApp extends StatelessWidget {
         ),
       ],
       child: MultiBlocProvider(
-        providers: [BlocProvider<SettingsCubit>.value(value: settings)],
+        providers: [
+          BlocProvider<SettingsCubit>.value(value: settings),
+          BlocProvider<IdentityCubit>(
+            create: (context) =>
+                IdentityCubit(context.read<KycRepository>())..start(),
+          ),
+          BlocProvider<CardCubit>(
+            create: (context) => CardCubit(
+              cards: context.read<CardRepository>(),
+              wallets: context.read<WalletProvisioningService>(),
+            )..start(),
+          ),
+        ],
         child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
           selector: (state) => state.themeMode,
           builder: (context, themeMode) {

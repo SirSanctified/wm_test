@@ -18,7 +18,7 @@ class ActivityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          ActivityBloc(transactions: context.read<MockTransactionRepository>())
+          ActivityBloc(transactions: context.read<TransactionRepository>())
             ..add(const ActivityStarted()),
       child: const _ActivityView(),
     );

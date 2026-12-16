@@ -159,17 +159,21 @@ class _Header extends StatelessWidget {
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: tokens.textSecondary,
+              color: tokens.primaryTint,
               shape: BoxShape.circle,
             ),
             child: wallet == null
-                ? Icon(Icons.person_outline, size: 22, color: tokens.background)
+                ? Icon(
+                    Icons.person_outline,
+                    size: 22,
+                    color: tokens.onPrimaryTint,
+                  )
                 : Text(
                     wallet.initials,
                     textScaler: TextScaler.noScaling,
                     style: WmType.body.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: tokens.brand,
+                      color: tokens.onPrimaryTint,
                     ),
                   ),
           ),
@@ -242,7 +246,7 @@ class _BalanceCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: tokens.text,
+        color: tokens.brand,
         borderRadius: BorderRadius.circular(WmRadius.card),
       ),
       child: Stack(
@@ -272,7 +276,7 @@ class _BalanceCard extends StatelessWidget {
                       'GBP balance',
                       style: WmType.body.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: tokens.disabledFill,
+                        color: tokens.onBrandMuted,
                       ),
                     ),
                   ),
@@ -293,7 +297,7 @@ class _BalanceCard extends StatelessWidget {
                       hidden ? '£••••••' : Formats.usd(wallet.balanceCents),
                       key: ValueKey(hidden),
                       semanticsLabel: hidden ? 'Balance hidden' : null,
-                      style: WmType.display.copyWith(color: tokens.background),
+                      style: WmType.display.copyWith(color: tokens.onBrand),
                     ),
                   ),
                 ),
@@ -307,7 +311,7 @@ class _BalanceCard extends StatelessWidget {
                     semanticsLabel: 'About US $usd at today’s rate',
                     style: WmType.body.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: tokens.disabledFill,
+                      color: tokens.onBrandMuted,
                     ),
                   ),
                 ),
@@ -328,7 +332,7 @@ class _BalanceCard extends StatelessWidget {
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 size: 20,
-                color: tokens.surfaceMuted,
+                color: tokens.onBrandMuted,
               ),
             ),
           ),
@@ -410,7 +414,7 @@ class _IdentityTile extends StatelessWidget {
         child: Icon(
           Icons.verified_user_outlined,
           size: 16,
-          color: tokens.primary,
+          color: tokens.primaryText,
         ),
       ),
       pill: WmStatusPill(label: label, tone: tone),
@@ -513,9 +517,7 @@ class _Tile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             detail,
-            style: WmType.caption.copyWith(
-              color: tokens.text.withValues(alpha: 0.06),
-            ),
+            style: WmType.caption.copyWith(color: tokens.textSecondary),
           ),
         ],
       ),
@@ -630,7 +632,7 @@ class _NoActivity extends StatelessWidget {
           Text(
             'Money you send or add shows up here.',
             textAlign: TextAlign.center,
-            style: WmType.caption.copyWith(color: tokens.disabledText),
+            style: WmType.caption.copyWith(color: tokens.textSecondary),
           ),
         ],
       ),
@@ -876,9 +878,7 @@ class _Failed extends StatelessWidget {
                 'Check your connection and try again. Your money is safe, and '
                 'nothing in your account has changed.',
                 textAlign: TextAlign.center,
-                style: WmType.body.copyWith(
-                  color: tokens.text.withValues(alpha: 80),
-                ),
+                style: WmType.body.copyWith(color: tokens.textSecondary),
               ),
               const SizedBox(height: WmSize.screen),
               SizedBox(
