@@ -100,6 +100,7 @@ class WmLinkRow extends StatelessWidget {
   const WmLinkRow({
     required this.label,
     this.value,
+    this.trailing,
     this.subtitle,
     this.onTap,
     super.key,
@@ -109,6 +110,10 @@ class WmLinkRow extends StatelessWidget {
 
   /// On the right, muted: "After 1 minute", "wm_ui".
   final String? value;
+
+  /// On the right, after [value]: a status pill, for example.
+  final Widget? trailing;
+
   final String? subtitle;
   final VoidCallback? onTap;
 
@@ -137,6 +142,7 @@ class WmLinkRow extends StatelessWidget {
                 ),
               ),
             ),
+          ?trailing,
           if (onTap != null) ...[
             const SizedBox(width: WmSize.xxs),
             Icon(Icons.chevron_right_rounded, size: 20, color: t.text),

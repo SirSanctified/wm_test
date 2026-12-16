@@ -199,7 +199,7 @@ class _WmPinSheetState<T extends Object> extends State<WmPinSheet<T>> {
                       dimension: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: t.primary,
+                        color: t.primaryText,
                       ),
                     ),
                     const SizedBox(width: WmSize.xs),

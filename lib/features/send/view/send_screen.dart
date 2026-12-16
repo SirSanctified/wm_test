@@ -6,10 +6,14 @@ class SendScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('The send page will be here', style: WmType.title),
+    final tokens = WmTokens.of(context);
+    return Semantics(
+      child: MaterialApp(
+        color: tokens.background,
+        home: Scaffold(
+          body: Center(
+            child: Text('The send page will be here', style: WmType.title),
+          ),
         ),
       ),
     );
