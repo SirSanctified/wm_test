@@ -76,7 +76,7 @@ class WmPinSheet<T extends Object> extends StatefulWidget {
 
   final String title;
 
-  /// Under the title: "You pay £151.99 to Mum".
+  /// Under the title: "You pay $151.99 to Mum".
   final String? message;
 
   /// At the bottom, by a lock: "Transfers always need your PIN…".

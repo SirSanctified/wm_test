@@ -41,5 +41,9 @@ flutter:
   # from here into Flutter's licence page.
   assets:
     - assets/fonts/OFL.txt
+    # Illustrations, light and dark: see lib/core/ui/illustration.dart.
+    - assets/images/
+    # Stand-ins when there's no camera: a sample ID and a face outline.
+    - assets/kyc/
     # The seeded data the mock repositories read through rootBundle.
     - assets/mock/

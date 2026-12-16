@@ -48,7 +48,7 @@ class WmTipList extends StatelessWidget {
             textAlign: TextAlign.center,
             style: WmType.caption.copyWith(
               fontWeight: FontWeight.w600,
-              color: t.disabledFill,
+              color: t.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

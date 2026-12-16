@@ -63,15 +63,18 @@ class WmCardTile extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          'Wmizi ${kindLabel.toLowerCase()} card ending $last4, '
+          'Wiremit Visa ${kindLabel.toLowerCase()} card ending $last4, '
           '$holderName, $statusLabel',
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: WmMotion.of(context),
         curve: WmMotion.curve,
         clipBehavior: Clip.antiAlias,
+        // The brand surface in both themes: a dark card on a light page,
+        // and a lifted one on a dark page. Frozen keeps the same face, so
+        // its words stay readable, and greys the accents instead.
         decoration: BoxDecoration(
-          color: frozen ? t.disabledFill : t.text,
+          color: t.brand,
           borderRadius: BorderRadius.circular(WmRadius.card),
         ),
         // The card is a fixed shape, so its text stops growing at 130%.
@@ -87,9 +90,9 @@ class WmCardTile extends StatelessWidget {
                   size: const Size(260, 160),
                   painter: _RiverPainter(
                     accent: frozen
-                        ? t.onText.withValues(alpha: 0.3)
+                        ? t.onBrandMuted.withValues(alpha: 0.35)
                         : t.warning,
-                    line: t.onText,
+                    line: t.onBrand,
                   ),
                 ),
               ),
@@ -101,23 +104,27 @@ class WmCardTile extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'Wmizi',
-                          style: WmType.title.copyWith(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
-                            color: t.onText,
+                        Expanded(
+                          child: Text(
+                            'Wiremit Visa',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: WmType.title.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: t.onBrand,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: WmSize.xs),
                         _Chip(label: statusLabel, frozen: frozen),
                       ],
                     ),
                     CustomPaint(
                       size: const Size(40, 30),
                       painter: _ChipPainter(
-                        fill: frozen ? t.disabledFill : t.warning,
+                        fill: frozen ? t.onBrandMuted : t.warning,
                       ),
                     ),
                     Column(
@@ -132,7 +139,7 @@ class WmCardTile extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                               letterSpacing: 2,
                               fontFeatures: tabular,
-                              color: t.onText,
+                              color: t.onBrand,
                             ),
                           ),
                         ),
@@ -165,10 +172,13 @@ class WmCardTile extends StatelessWidget {
   TextStyle _small(WmTokens t) => WmType.caption.copyWith(
     fontWeight: FontWeight.w800,
     letterSpacing: 1,
-    color: t.disabledFill,
+    color: t.onBrandMuted,
   );
 }
 
+/// The status pill on the card: the success tone while the card works, the
+/// neutral tone with a snowflake while it's frozen. Each tone's pair is
+/// 4.5:1 or more in both themes, whatever the card behind it.
 class _Chip extends StatelessWidget {
   const _Chip({required this.label, required this.frozen});
 
@@ -177,10 +187,11 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = WmTokens.of(context);
+    final colors = WmTokens.of(context)
+        .tone(frozen ? WmTone.neutral : WmTone.success);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: t.onText.withValues(alpha: 0.16),
+        color: colors.tint,
         borderRadius: BorderRadius.circular(WmRadius.pill),
       ),
       child: Padding(
@@ -189,14 +200,14 @@ class _Chip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (frozen) ...[
-              Icon(Icons.ac_unit_rounded, size: 12, color: t.onText),
+              Icon(Icons.ac_unit_rounded, size: 12, color: colors.onTint),
               const SizedBox(width: 4),
             ],
             Text(
               label,
               style: WmType.caption.copyWith(
                 fontWeight: FontWeight.w800,
-                color: t.onText,
+                color: colors.onTint,
               ),
             ),
           ],

@@ -1,22 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Every illustration in the app, one value per picture.
+/// Every illustration this app shows, one value per picture, and no others:
+/// add a value here when a screen needs a new one, along with its files.
 ///
-/// The files come from the Assets page of the designs: a light set in
-/// assets/illustrations/ and a dark set in assets/illustrations/dark/, with
-/// 2.0x and 3.0x folders beside each.
+/// Each picture is a pair of files in assets/images/: `name.png` for the
+/// light theme and `dark_name.png` for the dark one.
 enum Illustration {
-  welcome('welcome_river.png'),
   kycIntro('kyc_intro.png'),
-  cameraPermission('camera_permission.png'),
-  cameraOff('camera_off.png'),
   livenessFailed('liveness_failed.png'),
   kycInReview('kyc_in_review.png'),
-  transferSent('transfer_sent.png'),
   transferFailed('transfer_failed.png'),
   cardAdded('card_added.png'),
-  cardFailed('card_failed.png'),
-  activityEmpty('activity_empty.png');
+  cardFailed('card_failed.png');
 
   const Illustration(this.fileName);
 

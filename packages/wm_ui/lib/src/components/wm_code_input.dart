@@ -198,7 +198,7 @@ class _CodeBox extends StatelessWidget {
     final (Color border, double width, Color fill, Color ink) = switch (state) {
       _BoxState.idle => (t.outline, 1.5, t.surface, t.text),
       _BoxState.active ||
-      _BoxState.filled => (t.primary, 2.0, t.surface, t.text),
+      _BoxState.filled => (t.primaryText, 2.0, t.surface, t.text),
       _BoxState.error => (t.error, 2.0, t.errorTint, t.errorText),
       _BoxState.disabled => (t.line, 1.5, t.disabledFill, t.disabledText),
     };

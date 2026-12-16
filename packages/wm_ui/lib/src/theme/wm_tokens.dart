@@ -133,26 +133,31 @@ class WmTokens extends ThemeExtension<WmTokens> {
   );
 
   /// The dark theme, built on Daintree: the surface is Daintree itself.
+  ///
+  /// Dark surfaces are close in lightness, so the shapes around the text are
+  /// tuned to stay visible, not just the text: cards stand 1.22:1 off the
+  /// page, their edges 2:1, the brand card 1.96:1, tinted circles 1.67:1.
+  /// WCAG asks none of those, but at less the screen reads as one flat sheet.
   static const dark = WmTokens(
     // Surfaces and edges
-    background: Color(0xFF011A21),
+    background: Color(0xFF011116),
     surface: Color(0xFF022731),
-    surfaceMuted: Color(0xFF0A3541),
-    line: Color(0xFF15434F),
-    outline: Color(0xFF5E828C),
+    surfaceMuted: Color(0xFF0C414F),
+    line: Color(0xFF1C5968),
+    outline: Color(0xFF69909A),
     // Text
     text: Color(0xFFEAF3F4),
-    textSecondary: Color(0xFF9DB6BC),
+    textSecondary: Color(0xFFA6BEC3),
     onText: Color(0xFF022731),
     // Brand green
     primary: Color(0xFF17CF17),
     primaryPressed: Color(0xFF45DC45),
     onPrimary: Color(0xFF022731),
-    primaryTint: Color(0xFF0C4232),
+    primaryTint: Color(0xFF0F503C),
     onPrimaryTint: Color(0xFFC5EAD6),
     primaryText: Color(0xFF45DC45),
     // Brand surface
-    brand: Color(0xFF063C49),
+    brand: Color(0xFF0A4A5A),
     onBrand: Color(0xFFFFFFFF),
     onBrandMuted: Color(0xFFA7C4C9),
     // Status
@@ -169,9 +174,9 @@ class WmTokens extends ThemeExtension<WmTokens> {
     errorTint: Color(0xFF47150F),
     errorText: Color(0xFFFF9D93),
     // States
-    disabledFill: Color(0xFF0F303A),
+    disabledFill: Color(0xFF14404E),
     disabledText: Color(0xFF5F7D84),
-    skeleton: Color(0xFF0E3540),
+    skeleton: Color(0xFF0F3A45),
     switchOff: Color(0xFF2C5661),
   );
 

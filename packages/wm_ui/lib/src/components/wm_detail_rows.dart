@@ -73,7 +73,7 @@ class _Row extends StatelessWidget {
             .copyWith(
               fontSize: strong ? null : 14,
               fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-              color: strong ? t.text : t.disabledFill,
+              color: strong ? t.text : t.textSecondary,
             );
     final valueStyle =
         (strong

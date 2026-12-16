@@ -20,7 +20,7 @@ class CameraAccessPanel extends StatelessWidget {
   /// The panel for [access], or null when there's nothing to explain
   /// (still checking, or allowed).
   ///
-  /// - [purpose] finishes "Rwizi uses the camera only to ...".
+  /// - [purpose] finishes "Wiremit uses the camera only to ...".
   /// - [alternative] is the way round the camera, if this screen has one,
   ///   such as "You can also upload a file."
   /// - [noCamera] is the help line and button for a device with no camera.
@@ -41,7 +41,7 @@ class CameraAccessPanel extends StatelessWidget {
         tone: CameraAccessTone.primary,
         title: 'Allow camera access',
         message:
-            'Rwizi uses the camera only to $purpose. '
+            'Wiremit uses the camera only to $purpose. '
             'Photos are encrypted and deleted after review.',
         action: ('Allow camera', onAllow),
         caption: 'Your phone asks you next.',
@@ -50,7 +50,7 @@ class CameraAccessPanel extends StatelessWidget {
         icon: Icons.no_photography_outlined,
         tone: CameraAccessTone.problem,
         title: 'Camera access is off',
-        message: 'Rwizi needs the camera to $purpose.$extra',
+        message: 'Wiremit needs the camera to $purpose.$extra',
         action: ('Ask again', onAllow),
       ),
       CameraPermissionState.permanentlyDenied => CameraAccessPanel(
@@ -58,7 +58,7 @@ class CameraAccessPanel extends StatelessWidget {
         tone: CameraAccessTone.problem,
         title: 'Camera access is off',
         message:
-            'Turn on Camera for Rwizi in Settings, then come back here.$extra',
+            'Turn on Camera for Wiremit in Settings, then come back here.$extra',
         action: ('Open Settings', onOpenSettings),
       ),
       CameraPermissionState.restricted => CameraAccessPanel(
@@ -94,9 +94,9 @@ class CameraAccessPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = WmTokens.of(context);
     final (background, foreground) = switch (tone) {
-      CameraAccessTone.primary => (tokens.primaryTint, tokens.primary),
+      CameraAccessTone.primary => (tokens.primaryTint, tokens.primaryText),
       CameraAccessTone.problem => (tokens.errorTint, tokens.errorText),
-      CameraAccessTone.neutral => (tokens.disabledFill, tokens.disabledText),
+      CameraAccessTone.neutral => (tokens.surfaceMuted, tokens.textSecondary),
     };
     return Column(
       mainAxisSize: MainAxisSize.min,

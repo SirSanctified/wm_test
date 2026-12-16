@@ -10,6 +10,7 @@ import '../core/models/card/card_repository.dart';
 import '../core/models/activity/transaction_repository.dart';
 import '../core/models/kyc/kyc_repository.dart';
 import '../core/models/kyc/photo_vault.dart';
+import '../core/models/security/otp_repository.dart';
 import '../core/models/security/pin_repository.dart';
 import '../core/models/security/secret_store.dart';
 import '../core/models/card/wallet_provisioning_service.dart';
@@ -54,6 +55,10 @@ class WiremitApp extends StatelessWidget {
         // don't own them.
         RepositoryProvider<PinRepository>.value(value: pins),
         RepositoryProvider<PhotoVault>.value(value: vault),
+        // SMS codes: 123456 verifies, 000000 has expired, others are wrong.
+        RepositoryProvider<OtpRepository>(
+          create: (_) => const MockOtpRepository(),
+        ),
         RepositoryProvider<PermissionService>(
           create: (_) => const PermissionHandlerService(),
         ),

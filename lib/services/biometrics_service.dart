@@ -63,7 +63,7 @@ class LocalAuthBiometricService implements BiometricService {
     try {
       return await _auth.authenticate(
         localizedReason: reason,
-        // No fallback to the phone's passcode: Rwizi has its own PIN.
+        // No fallback to the phone's passcode: Wiremit has its own PIN.
         biometricOnly: true,
         // If the system cancels the prompt because the app went to the
         // background, show it again when the app comes back.
