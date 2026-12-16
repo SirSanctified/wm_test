@@ -48,7 +48,7 @@ abstract interface class PlatformInfo {
   Future<DeviceInfo> describe();
 }
 
-/// Asks the app's own platform channel, rwizi/platform_info: Kotlin in
+/// Asks the app's own platform channel, wm_test/platform_info: Kotlin in
 /// MainActivity and Swift in AppDelegate answer "describe" with the model,
 /// system and app version. device_info_plus isn't on the allowed list, and
 /// this is the channel the brief's stretch goal asks for.
@@ -57,7 +57,7 @@ abstract interface class PlatformInfo {
 /// what Dart itself knows.
 class ChannelPlatformInfo implements PlatformInfo {
   const ChannelPlatformInfo([
-    this._channel = const MethodChannel('rwizi/platform_info'),
+    this._channel = const MethodChannel('wm_test/platform_info'),
   ]);
 
   final MethodChannel _channel;

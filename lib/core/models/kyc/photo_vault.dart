@@ -46,7 +46,7 @@ class AesGcmPhotoVault implements PhotoVault {
   final AesGcm _aes = AesGcm.with256bits();
 
   static const String _keyName = 'kyc.photo_key';
-  static const String _prefix = 'rwizi_';
+  static const String _prefix = 'wm_';
   static const String _extension = '.rwenc';
 
   Future<SecretKey>? _key;

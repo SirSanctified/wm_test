@@ -45,9 +45,10 @@ final class TransactionNotFound implements Exception {
 
 /// Reads the seeded transactions.json.
 ///
-/// It can't open the file itself: rw_core is pure Dart, and on a phone the
-/// assets live inside the app bundle, not in a folder. So whoever creates it
-/// passes [loadJson]: the app uses rootBundle, tests read the file from disk.
+/// It can't open the file itself: `lib/core/models` is plain Dart, with no
+/// Flutter imports, and on a phone the assets live inside the app bundle,
+/// not in a folder. So whoever creates it passes [loadJson]: the app uses
+/// rootBundle, tests read the file from disk.
 class MockTransactionRepository implements TransactionRepository {
   MockTransactionRepository(
     this._loadJson, {

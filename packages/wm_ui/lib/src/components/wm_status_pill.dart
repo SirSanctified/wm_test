@@ -7,8 +7,7 @@ import '../theme/wm_tokens.dart';
 /// A small status chip: "Completed", "In review", "Not in wallet".
 ///
 /// It only knows a tone, not what the status means; each caller maps its own
-/// status onto an WmTone. (Move it into rw_ui as WmStatusChip whenever you
-/// like: nothing in it is app-specific.)
+/// status onto a WmTone.
 class WmStatusPill extends StatelessWidget {
   const WmStatusPill({required this.label, required this.tone, super.key});
 

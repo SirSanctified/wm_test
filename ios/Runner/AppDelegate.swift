@@ -13,7 +13,7 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let platformInfo = FlutterMethodChannel(
-      name: "rwizi/platform_info",
+      name: "wm_test/platform_info",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     platformInfo.setMethodCallHandler { call, result in

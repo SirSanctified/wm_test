@@ -9,11 +9,11 @@ Wiremit's three brand colours, from Brandfetch
 them exact. A test (`keeps Wiremit's three brand colours exact`) fails if
 one changes.
 
-| Name | Hex | Where I use it |
-|---|---|---|
-| Malachite | `#17CF17` | The main button, the on switch, green figures on the balance card |
-| Daintree | `#022731` | All text, the balance card, and the dark theme's surface |
-| Jagged Ice | `#C5EAD6` | The selected tab, a selected chip, the progress track |
+| Name       | Hex       | Where I use it                                                    |
+| ---------- | --------- | ----------------------------------------------------------------- |
+| Malachite  | `#17CF17` | The main button, the on switch, green figures on the balance card |
+| Daintree   | `#022731` | All text, the balance card, and the dark theme's surface          |
+| Jagged Ice | `#C5EAD6` | The selected tab, a selected chip, the progress track             |
 
 ### The problem with the green
 
@@ -54,25 +54,25 @@ would stop it looking like Wiremit, so I kept it and worked around it:
 Text needs 4.5:1 (WCAG 1.4.3). Control edges need 3:1 (WCAG 1.4.11).
 `theme_test.dart` checks every pair below, and more, in both themes.
 
-| Pair | Needs | Light | Dark |
-|---|---|---|---|
-| Body text on the page | 4.5:1 | 14.46 | 17.04 |
-| Body text on a card | 4.5:1 | 15.71 | 13.93 |
-| Secondary text on a card | 4.5:1 | 6.82 | 8.06 |
-| Cancelled chip | 4.5:1 | 5.82 | 5.72 |
-| Primary button label on green | 4.5:1 | 7.46 | 7.46 |
-| Same, pressed | 4.5:1 | 5.60 | 8.66 |
-| Links and text buttons on a card | 4.5:1 | 6.68 | 8.66 |
-| Text-green on the tint | 4.5:1 | 5.13 | 5.18 |
-| Selected tab on its indicator | 4.5:1 | 12.05 | 7.22 |
-| Balance on the balance card | 4.5:1 | 15.71 | 9.81 |
-| Green figures on the balance card | 4.5:1 | 7.46 | 4.66 |
-| Paid chip | 4.5:1 | 5.96 | 7.60 |
-| Pending chip | 4.5:1 | 6.03 | 8.68 |
-| Failed chip | 4.5:1 | 5.91 | 7.59 |
-| Field edge on the page | 3:1 | 3.92 | 5.54 |
-| Focused field edge | 3:1 | 6.15 | 10.59 |
-| Error edge on a card | 3:1 | 5.24 | 5.76 |
+| Pair                              | Needs | Light | Dark  |
+| --------------------------------- | ----- | ----- | ----- |
+| Body text on the page             | 4.5:1 | 14.46 | 17.04 |
+| Body text on a card               | 4.5:1 | 15.71 | 13.93 |
+| Secondary text on a card          | 4.5:1 | 6.82  | 8.06  |
+| Cancelled chip                    | 4.5:1 | 5.82  | 5.72  |
+| Primary button label on green     | 4.5:1 | 7.46  | 7.46  |
+| Same, pressed                     | 4.5:1 | 5.60  | 8.66  |
+| Links and text buttons on a card  | 4.5:1 | 6.68  | 8.66  |
+| Text-green on the tint            | 4.5:1 | 5.13  | 5.18  |
+| Selected tab on its indicator     | 4.5:1 | 12.05 | 7.22  |
+| Balance on the balance card       | 4.5:1 | 15.71 | 9.81  |
+| Green figures on the balance card | 4.5:1 | 7.46  | 4.66  |
+| Paid chip                         | 4.5:1 | 5.96  | 7.60  |
+| Pending chip                      | 4.5:1 | 6.03  | 8.68  |
+| Failed chip                       | 4.5:1 | 5.91  | 7.59  |
+| Field edge on the page            | 3:1   | 3.92  | 5.54  |
+| Focused field edge                | 3:1   | 6.15  | 10.59 |
+| Error edge on a card              | 3:1   | 5.24  | 5.76  |
 
 ### Trade-offs I accepted
 
@@ -207,8 +207,6 @@ most, on purpose: Apple's and Google's rules shape that flow.
   its own Agree. A checkbox first would mean agreeing twice.
 - **No card summary on the code page.** The wallet's sheet shows the card
   right after. The code page names its purpose instead.
-- **The code page follows rwizi's OTP page**, so every code entry in the
-  product looks the same.
 - **The number shows as "ending 0123", not `+263 77 *** 4567`.** The last
   four digits are enough to recognise, and a screenshot leaks less.
 - **Back in the app bar, not a Cancel link.** It's each platform's usual way

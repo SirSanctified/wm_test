@@ -2,7 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/models/security/secret_store.dart';
 
-/// rw_core's SecretStore, backed by the iOS Keychain and Android's Keystore.
+/// The app's SecretStore, backed by the iOS Keychain and Android's Keystore.
 /// The only file that knows flutter_secure_storage exists for PINs.
 class FlutterSecretStore implements SecretStore {
   const FlutterSecretStore(this._storage);

@@ -10,7 +10,7 @@ abstract interface class WalletRepository {
 }
 
 /// Reads the seeded wallet.json, passed in as [loadJson] for the same reason
-/// as MockTransactionRepository: rw_core can't open the app's assets.
+/// as MockTransactionRepository: the models can't open the app's assets.
 class MockWalletRepository implements WalletRepository {
   MockWalletRepository(
     this._loadJson, {

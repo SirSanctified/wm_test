@@ -669,7 +669,7 @@ class _CoverPreview extends StatelessWidget {
 }
 
 /// Dims the preview outside a frame the shape of the document, and draws
-/// its four corners. Move it to rw_ui as RwCameraFrame when Liveness needs
+/// its four corners. Move it to wm_ui as WmCameraFrame when Liveness needs
 /// a frame of its own.
 class _FramePainter extends CustomPainter {
   const _FramePainter({required this.aspectRatio, required this.color});

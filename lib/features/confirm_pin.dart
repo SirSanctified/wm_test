@@ -8,7 +8,7 @@ import '../../core/validators/pin_rules.dart';
 /// Asks for the PIN and only checks it, before something sensitive that
 /// isn't a transfer, like adding the card to a phone wallet.
 ///
-/// The sheet is rw_ui's RwPinSheet; this decides how a PIN is checked, so
+/// The sheet is wm_ui's WmPinSheet; this decides how a PIN is checked, so
 /// screens never touch PinRepository themselves.
 Future<WmPinSheetResult<bool>?> confirmPin(
   BuildContext context, {

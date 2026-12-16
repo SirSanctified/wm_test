@@ -1,5 +1,5 @@
 /// The wallet apps that can hold a payment card. Names for the screen live
-/// in the app (see PhoneWalletText), so rw_core stays free of wording.
+/// in the app (see PhoneWalletText), so the models stay free of wording.
 enum PhoneWallet { apple, google }
 
 /// The kinds of payment the person can switch off without freezing the
