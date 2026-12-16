@@ -16,6 +16,8 @@ class SettingsState {
 
   /// System, Light or Dark, from Profile.
   final ThemeMode themeMode;
+
+  /// Home shows the balance as dots. On until the person taps the eye.
   final bool hideBalance;
 
   /// Unlock with Face ID or a fingerprint instead of the PIN. Sending
@@ -72,7 +74,9 @@ class SettingsCubit extends Cubit<SettingsState> {
       store,
       SettingsState(
         themeMode: themeMode ?? ThemeMode.system,
-        hideBalance: hideBalance ?? false,
+        // Hidden until the person shows it, so a glance over a shoulder
+        // on first launch gives nothing away. Their choice is saved.
+        hideBalance: hideBalance ?? true,
         biometricUnlock: biometricUnlock ?? false,
       ),
     );

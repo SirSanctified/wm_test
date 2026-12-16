@@ -153,9 +153,9 @@ class MockTransactionRepository implements TransactionRepository {
     ]);
   }
 
-  /// 520 KB of JSON takes long enough to drop frames, so it's decoded on
-  /// another isolate: the string goes over and the DTOs come back. Static,
-  /// so the closure can't capture `this` and try to copy the repository.
+  /// About 500 KB of JSON takes long enough to drop frames, so it's decoded
+  /// on another isolate: the string goes over and the DTOs come back.
+  /// Static, so the closure can't capture `this` and copy the repository.
   static Future<TransactionsResponseDto> _parseInBackground(String source) =>
       Isolate.run(
         () => TransactionsResponseDto.fromJson(
