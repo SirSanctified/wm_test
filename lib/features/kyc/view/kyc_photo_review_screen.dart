@@ -16,11 +16,13 @@ import '../bloc/kyc_flow_state.dart';
 import '../kyc_flow.dart';
 import 'kyc_liveness_screen.dart';
 
-/// Step 3 of 3: every photo together, once, before anything is sent.
+/// Step 3 of 3, Check your photos: every photo together, once, before
+/// anything is sent, and the person's consent to the check.
 ///
-/// The front, the back (for cards) and the look-straight photo from the
-/// liveness check. Document photos get a quick quality check; Retake goes
-/// back to Your document for that side, Redo check runs liveness again.
+/// One row per photo: the document (front and back for cards) and the
+/// selfie from the liveness check. Document photos get a quick quality
+/// check; Retake goes back to Your document for that side, or runs the
+/// liveness check again for the selfie.
 ///
 /// Decrypted photos live only in this screen's State, never in the cubit,
 /// and are dropped from memory and the image cache when the screen goes.
@@ -61,6 +63,10 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
   /// evict them from Flutter's image cache. One per photo, reused on rebuild.
   final Map<PhotoRef, ImageProvider> _thumbnails = {};
   final Map<PhotoRef, ImageProvider> _fullSize = {};
+
+  /// "I confirm these photos are of me…". Off each time the screen opens,
+  /// so new photos after a Retake are agreed to again.
+  bool _consented = false;
 
   @override
   void initState() {
@@ -251,30 +257,36 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
       'The $side has glare. Tilt it away from the light and retake it.',
   };
 
-  List<_CheckLine> _checksFor(KycPhoto photo) {
+  static String _documentName(DocumentType type) => switch (type) {
+    DocumentType.passport => 'Passport',
+    DocumentType.nationalId => 'National ID',
+    DocumentType.drivingLicence => 'Driving licence',
+  };
+
+  /// The row's one line under its title: "Clear and readable", or what's
+  /// wrong. Null while the photo is still being checked.
+  _Status? _statusOf(KycPhoto photo) {
     final inspected = _inspected[photo.ref];
-    if (inspected == null) return const [];
+    if (inspected == null) return null;
     if (inspected.unreadable) {
-      return const [(label: 'Couldn’t open this photo', ok: false)];
+      return (label: 'Couldn’t open this photo', ok: false);
     }
     final quality = inspected.quality;
     if (quality == null) {
       final mb = (inspected.bytes!.length / 1000000).toStringAsFixed(1);
-      return [
-        (label: 'PDF, $mb MB', ok: true),
-        (label: 'Under 5 MB', ok: true),
-      ];
+      return (label: 'PDF, $mb MB', ok: true);
     }
-    return [
-      quality.largeEnough
-          ? (label: 'Big enough to read', ok: true)
-          : (label: 'Too small to read', ok: false),
+    final problems = [
+      if (!quality.largeEnough) 'Too small to read',
       switch (quality.light) {
-        PhotoLight.good => (label: 'Good light', ok: true),
-        PhotoLight.tooDark => (label: 'Too dark', ok: false),
-        PhotoLight.tooBright => (label: 'Glare', ok: false),
+        PhotoLight.good => null,
+        PhotoLight.tooDark => 'Too dark',
+        PhotoLight.tooBright => 'Glare',
       },
-    ];
+    ].nonNulls;
+    return problems.isEmpty
+        ? (label: 'Clear and readable', ok: true)
+        : (label: problems.join(' · '), ok: false);
   }
 
   @override
@@ -301,6 +313,10 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
     final submitting = flow.submit == SubmitStatus.submitting;
     final canSubmit = flow.canSubmit && checked;
 
+    final submit = canSubmit && _consented && !submitting
+        ? () => context.read<KycFlowCubit>().submit()
+        : null;
+
     return BlocListener<KycFlowCubit, KycFlowState>(
       listenWhen: (previous, current) => previous.submit != current.submit,
       listener: _onSubmitChanged,
@@ -321,36 +337,15 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'Step 3 of 3',
-                        style: WmType.body.copyWith(
-                          color: tokens.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: WmSize.xxs),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          'Check your photos',
-                          style: WmType.title.copyWith(color: tokens.text),
-                        ),
-                      ),
-                      const SizedBox(height: WmSize.xxs),
-                      Text(
-                        'Every detail should be easy to read.',
-                        style: WmType.body.copyWith(color: tokens.text),
-                      ),
-                      const SizedBox(height: WmSize.md),
                       if (front != null)
-                        _documentCard(front, PhotoSide.front, type),
+                        _documentRow(front, PhotoSide.front, type),
                       if (back != null) ...[
                         const SizedBox(height: WmSize.sm),
-                        _documentCard(back, PhotoSide.back, type),
+                        _documentRow(back, PhotoSide.back, type),
                       ],
                       if (face != null) ...[
                         const SizedBox(height: WmSize.sm),
-                        _faceCard(face),
+                        _selfieRow(face),
                       ],
                       if (problem case (final side, final what)) ...[
                         const SizedBox(height: WmSize.sm),
@@ -358,7 +353,14 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
                           message: _advice(what, _sideName(type, side)),
                         ),
                       ],
-                      const SizedBox(height: WmSize.md),
+                      const SizedBox(height: WmSize.lg),
+                      _Consent(
+                        value: _consented,
+                        onChanged: submitting
+                            ? null
+                            : (value) => setState(() => _consented = value),
+                      ),
+                      const SizedBox(height: WmSize.sm),
                       const _PrivacyNote(),
                     ],
                   ),
@@ -383,19 +385,12 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
                       // A heuristic can be wrong; never leave the person
                       // stuck. An unreadable photo can't be sent, though.
                       TextButton(
-                        onPressed:
-                            canSubmit &&
-                                !submitting &&
-                                what != _Problem.unreadable
-                            ? () => context.read<KycFlowCubit>().submit()
-                            : null,
+                        onPressed: what != _Problem.unreadable ? submit : null,
                         child: const Text('Submit anyway'),
                       ),
                     ] else
                       FilledButton(
-                        onPressed: canSubmit && !submitting
-                            ? () => context.read<KycFlowCubit>().submit()
-                            : null,
+                        onPressed: submit,
                         child: submitting
                             ? const SizedBox.square(
                                 dimension: 22,
@@ -403,7 +398,7 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : const Text('Submit for review'),
+                            : const Text('Submit'),
                       ),
                     if (_mock case final mock?)
                       _DebugSubmitFailure(
@@ -430,26 +425,24 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
     );
   }
 
-  Widget _documentCard(KycPhoto photo, PhotoSide side, DocumentType type) {
+  Widget _documentRow(KycPhoto photo, PhotoSide side, DocumentType type) {
     final inspected = _inspected[photo.ref];
     final bytes = inspected?.bytes;
-    final name = switch ((type.needsBack, side)) {
-      (false, _) => 'Photo page',
-      (true, PhotoSide.front) => 'Front',
-      (true, PhotoSide.back) => 'Back',
-    };
-    return _PhotoCard(
-      title: name,
+    final document = _documentName(type);
+    final title = type.needsBack
+        ? '$document ${side == PhotoSide.front ? 'front' : 'back'}'
+        : '$document photo page';
+    return _PhotoRow(
+      title: title,
+      status: _statusOf(photo),
       thumbnail: switch (inspected) {
         null => const _Thumbnail.loading(),
         _ when photo.isPdf => const _Thumbnail.pdf(),
         _ when bytes == null => const _Thumbnail.unreadable(),
         _ => _Thumbnail.image(_thumbnail(photo.ref, bytes)),
       },
-      checks: _checksFor(photo),
-      actionLabel: 'Retake',
-      actionSemantics: 'Retake the ${_sideName(type, side)}',
-      onAction: () => _retake(side),
+      retakeSemantics: 'Retake the ${_sideName(type, side)}',
+      onRetake: () => _retake(side),
       onOpen: bytes != null && !photo.isPdf
           ? () => _openLarge(
               photo.ref,
@@ -460,20 +453,17 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
     );
   }
 
-  Widget _faceCard(KycPhoto photo) {
+  Widget _selfieRow(KycPhoto photo) {
     final bytes = _inspected[photo.ref]?.bytes;
-    return _PhotoCard(
-      title: 'Your face',
+    return _PhotoRow(
+      title: 'Selfie check',
+      status: const (label: 'Liveness passed', ok: true),
       thumbnail: bytes == null
-          ? const _Thumbnail.loading(oval: true)
-          : _Thumbnail.image(_thumbnail(photo.ref, bytes), oval: true),
-      checks: const [
-        (label: 'From the look-straight check', ok: true),
-        (label: 'All 5 checks passed', ok: true),
-      ],
-      actionLabel: 'Redo check',
-      actionSemantics: 'Redo the liveness check',
-      onAction: _redoCheck,
+          ? const _Thumbnail.loading(round: true)
+          : _Thumbnail.image(_thumbnail(photo.ref, bytes), round: true),
+      // Retaking the selfie means doing the liveness check again.
+      retakeSemantics: 'Retake the selfie check',
+      onRetake: _redoCheck,
       onOpen: bytes != null
           ? () => _openLarge(photo.ref, bytes, 'Photo of your face')
           : null,
@@ -481,7 +471,7 @@ class _KycPhotoReviewPageState extends State<KycPhotoReviewPage> {
   }
 }
 
-typedef _CheckLine = ({String label, bool ok});
+typedef _Status = ({String label, bool ok});
 
 String _debugLabel(MockSubmitFailure failure) => switch (failure) {
   MockSubmitFailure.offline => 'offline',
@@ -534,33 +524,66 @@ class _Header extends StatelessWidget {
     final tokens = WmTokens.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(WmSize.xxs, WmSize.xxs, WmSize.lg, 0),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back to your document',
-            color: tokens.text,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          const SizedBox(width: WmSize.xs),
-          Expanded(
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (var i = 0; i < 3; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: tokens.primary,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: 'Back to your document',
+                color: tokens.text,
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
+              const SizedBox(width: WmSize.xxs),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Check your photos',
+                    style: WmType.title.copyWith(color: tokens.text),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              WmSize.lg - WmSize.xxs,
+              WmSize.xs,
+              0,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < 3; i++) ...[
+                        if (i > 0) const SizedBox(width: 6),
+                        Expanded(
+                          child: Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: tokens.primary,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: WmSize.xs),
+                Text(
+                  'Step 3 of 3: Review',
+                  style: WmType.caption.copyWith(
+                    color: tokens.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -569,23 +592,25 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _PhotoCard extends StatelessWidget {
-  const _PhotoCard({
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow({
     required this.title,
+    required this.status,
     required this.thumbnail,
-    required this.checks,
-    required this.actionLabel,
-    required this.actionSemantics,
-    required this.onAction,
+    required this.retakeSemantics,
+    required this.onRetake,
     required this.onOpen,
   });
 
   final String title;
+
+  /// Null while the photo is being checked.
+  final _Status? status;
   final Widget thumbnail;
-  final List<_CheckLine> checks;
-  final String actionLabel;
-  final String actionSemantics;
-  final VoidCallback onAction;
+
+  /// Says which photo, since every row has a Retake.
+  final String retakeSemantics;
+  final VoidCallback onRetake;
 
   /// Opens the photo full size; null while it's loading, or for a PDF.
   final VoidCallback? onOpen;
@@ -593,16 +618,23 @@ class _PhotoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = WmTokens.of(context);
+    final status = this.status;
+    final problem = status != null && !status.ok;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.surface,
         borderRadius: BorderRadius.circular(WmRadius.card),
-        border: Border.all(color: tokens.line),
+        border: Border.all(color: problem ? tokens.error : tokens.line),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(WmSize.sm),
+        padding: const EdgeInsets.fromLTRB(
+          WmSize.sm,
+          WmSize.sm,
+          WmSize.xxs,
+          WmSize.sm,
+        ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(
               button: onOpen != null,
@@ -614,69 +646,49 @@ class _PhotoCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    title,
+                    style: WmType.body.copyWith(
+                      color: tokens.text,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: WmType.body.copyWith(
-                            color: tokens.text,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      if (problem) ...[
+                        Icon(
+                          Icons.error_outline,
+                          size: 14,
+                          color: tokens.errorText,
                         ),
-                      ),
-                      TextButton(
-                        onPressed: onAction,
-                        style: TextButton.styleFrom(
-                          foregroundColor: tokens.primary,
-                          minimumSize: const Size(44, 44),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: WmSize.xs,
-                          ),
-                        ),
-                        // Says which photo, since every card has a Retake.
+                        const SizedBox(width: WmSize.xxs),
+                      ],
+                      Flexible(
                         child: Text(
-                          actionLabel,
-                          semanticsLabel: actionSemantics,
+                          status?.label ?? 'Checking…',
+                          style: WmType.caption.copyWith(
+                            color: problem
+                                ? tokens.errorText
+                                : tokens.textSecondary,
+                            fontWeight: problem
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  if (checks.isEmpty)
-                    Text(
-                      'Checking…',
-                      style: WmType.caption.copyWith(color: tokens.text),
-                    )
-                  else
-                    for (final check in checks)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: WmSize.xxs),
-                        child: Row(
-                          children: [
-                            Icon(
-                              check.ok ? Icons.check : Icons.close,
-                              size: 16,
-                              color: check.ok
-                                  ? tokens.successText
-                                  : tokens.errorText,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                check.label,
-                                style: WmType.caption.copyWith(
-                                  color: check.ok
-                                      ? tokens.text
-                                      : tokens.errorText,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                 ],
               ),
+            ),
+            TextButton(
+              onPressed: onRetake,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: WmSize.sm),
+              ),
+              child: Text('Retake', semanticsLabel: retakeSemantics),
             ),
           ],
         ),
@@ -685,14 +697,14 @@ class _PhotoCard extends StatelessWidget {
   }
 }
 
-/// The picture on the left of a card: a photo, a PDF icon, a loading
+/// The picture at the start of a row: a photo, a PDF icon, a loading
 /// placeholder, or a sign that the photo couldn't be opened.
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail.image(ImageProvider this.image, {this.oval = false})
+  const _Thumbnail.image(ImageProvider this.image, {this.round = false})
     : icon = null,
       loading = false;
 
-  const _Thumbnail.loading({this.oval = false})
+  const _Thumbnail.loading({this.round = false})
     : image = null,
       icon = null,
       loading = true;
@@ -701,20 +713,20 @@ class _Thumbnail extends StatelessWidget {
     : image = null,
       icon = Icons.picture_as_pdf_outlined,
       loading = false,
-      oval = false;
+      round = false;
 
   const _Thumbnail.unreadable()
     : image = null,
       icon = Icons.broken_image_outlined,
       loading = false,
-      oval = false;
+      round = false;
 
   final ImageProvider? image;
   final IconData? icon;
   final bool loading;
 
-  /// The face is shown in an oval, like the liveness check.
-  final bool oval;
+  /// The selfie is shown in a circle, as in the designs.
+  final bool round;
 
   @override
   Widget build(BuildContext context) {
@@ -730,7 +742,7 @@ class _Thumbnail extends StatelessWidget {
         excludeFromSemantics: true,
       );
     } else if (icon != null) {
-      inside = Icon(icon, color: tokens.text, size: 32);
+      inside = Icon(icon, color: tokens.text, size: 24);
     } else {
       inside = loading
           ? const Center(
@@ -742,22 +754,22 @@ class _Thumbnail extends StatelessWidget {
           : const SizedBox.shrink();
     }
 
+    final size = round ? const Size(48, 48) : const Size(64, 48);
+    final background = image != null || loading
+        ? const Color(0xFF1C2422)
+        : tokens.surfaceMuted;
     return Container(
-      width: 112,
-      height: 84,
-      decoration: BoxDecoration(
-        color: image != null || loading
-            ? const Color(0xFF1C2422)
-            : tokens.disabledFill,
-        borderRadius: BorderRadius.circular(WmRadius.input),
-      ),
-      alignment: Alignment.center,
-      child: oval
-          ? SizedBox(width: 58, height: 74, child: ClipOval(child: inside))
-          : ClipRRect(
+      width: size.width,
+      height: size.height,
+      clipBehavior: Clip.antiAlias,
+      decoration: round
+          ? BoxDecoration(color: background, shape: BoxShape.circle)
+          : BoxDecoration(
+              color: background,
               borderRadius: BorderRadius.circular(WmRadius.input),
-              child: SizedBox.expand(child: inside),
             ),
+      alignment: Alignment.center,
+      child: SizedBox.expand(child: inside),
     );
   }
 }
@@ -801,6 +813,59 @@ class _ProblemBanner extends StatelessWidget {
   }
 }
 
+/// "I confirm these photos are of me…": Submit waits for it.
+class _Consent extends StatelessWidget {
+  const _Consent({required this.value, required this.onChanged});
+
+  final bool value;
+
+  /// Null while submitting.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = WmTokens.of(context);
+    final onChanged = this.onChanged;
+    final toggle = onChanged == null ? null : () => onChanged(!value);
+    // The whole row is the target, so the box itself can sit flush with
+    // the photo rows above, as in the designs.
+    return MergeSemantics(
+      child: InkWell(
+        onTap: toggle,
+        borderRadius: BorderRadius.circular(WmRadius.input),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: WmSize.xxs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Checkbox(
+                value: value,
+                onChanged: toggle == null ? null : (_) => toggle(),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+              const SizedBox(width: WmSize.xs),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    'I confirm these photos are of me and agree to Wiremit '
+                    'checking them to verify my identity.',
+                    style: WmType.body.copyWith(
+                      fontSize: 14,
+                      color: tokens.text,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PrivacyNote extends StatelessWidget {
   const _PrivacyNote();
 
@@ -810,12 +875,19 @@ class _PrivacyNote extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.lock_outline, size: 16, color: tokens.primary),
+        ExcludeSemantics(
+          child: Icon(
+            Icons.lock_outline,
+            size: 16,
+            color: tokens.textSecondary,
+          ),
+        ),
         const SizedBox(width: WmSize.xs),
         Expanded(
           child: Text(
-            'Encrypted on this phone. Deleted once you submit or cancel.',
-            style: WmType.caption.copyWith(color: tokens.text),
+            'Your photos are encrypted on this phone and deleted once you '
+            'submit or cancel.',
+            style: WmType.caption.copyWith(color: tokens.textSecondary),
           ),
         ),
       ],

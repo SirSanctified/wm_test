@@ -66,3 +66,16 @@ class SecurePinRepository implements PinRepository {
     _changes.add(false);
   }
 }
+
+/// The practice app has no Create PIN screen yet, so main saves this PIN on
+/// the first run, and screens that ask for the PIN say what it is. Remove
+/// both once onboarding creates a real one.
+abstract final class PracticePin {
+  static const String value = '246810';
+
+  /// Saves [value] unless a PIN already exists, so a PIN set some other way
+  /// is never replaced.
+  static Future<void> ensure(PinRepository pins) async {
+    if (!await pins.hasPin()) await pins.savePin(value);
+  }
+}

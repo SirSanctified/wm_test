@@ -163,7 +163,7 @@ class _NumberedRow extends StatelessWidget {
                       '$number',
                       style: WmType.body.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: t.primary,
+                        color: t.primaryText,
                       ),
                     ),
                   ),

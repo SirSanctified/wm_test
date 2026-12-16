@@ -483,7 +483,7 @@ class _StepProgress extends StatelessWidget {
         Text(
           'Step 1 of 3 · Your document',
           style: WmType.body.copyWith(
-            color: tokens.primary,
+            color: tokens.primaryText,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -875,7 +875,7 @@ class _CaptureBar extends StatelessWidget {
               child: TextButton(
                 onPressed: onUpload,
                 style: TextButton.styleFrom(
-                  foregroundColor: tokens.primary,
+                  foregroundColor: tokens.primaryText,
                   padding: EdgeInsets.zero,
                   minimumSize: const Size(44, 44),
                 ),
