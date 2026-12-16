@@ -62,7 +62,7 @@ class _AddedDetails extends StatelessWidget {
             rows: [
               WmDetailRow(
                 'Card',
-                value: 'Wmizi debit •• ${card.last4}',
+                value: 'Wiremit Visa debit •• ${card.last4}',
                 tabular: true,
               ),
               WmDetailRow('Wallet', value: '${wallet.label}, ${wallet.device}'),
@@ -104,7 +104,7 @@ class CardAddFailedPage extends StatelessWidget {
       title: 'We couldn’t add your card',
       message:
           'Your phone wallet didn’t answer, so nothing changed. Your card '
-          'still works in the Wmizi app.',
+          'still works in the Wiremit app.',
       details: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: WmTipList(

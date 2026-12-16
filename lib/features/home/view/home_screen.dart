@@ -241,8 +241,6 @@ class _BalanceCard extends StatelessWidget {
     final hidden = context.select(
       (SettingsCubit cubit) => cubit.state.hideBalance,
     );
-    final usd = Formats.usd(wallet.balanceUsdCents);
-
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -273,7 +271,7 @@ class _BalanceCard extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'GBP balance',
+                      'USD balance',
                       style: WmType.body.copyWith(
                         fontWeight: FontWeight.w700,
                         color: tokens.onBrandMuted,
@@ -294,32 +292,20 @@ class _BalanceCard extends StatelessWidget {
                       children: [...previous, ?current],
                     ),
                     child: Text(
-                      hidden ? '£••••••' : Formats.usd(wallet.balanceCents),
+                      hidden ? r'$••••••' : Formats.usd(wallet.balanceCents),
                       key: ValueKey(hidden),
                       semanticsLabel: hidden ? 'Balance hidden' : null,
                       style: WmType.display.copyWith(color: tokens.onBrand),
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                // When hidden, the balance above already says so to screen
-                // readers, so this line stays quiet.
-                ExcludeSemantics(
-                  excluding: hidden,
-                  child: Text(
-                    hidden ? 'Balance hidden' : '≈ US$usd at today’s rate',
-                    semanticsLabel: 'About US $usd at today’s rate',
-                    style: WmType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: tokens.onBrandMuted,
-                    ),
-                  ),
-                ),
+                // No rate line: the wallet holds dollars and sends dollars,
+                // so there's nothing to convert.
                 const SizedBox(height: WmSize.sm),
               ],
             ),
           ),
-          // Centred on the "GBP balance" line, and 44 dp, so it's easy to hit.
+          // Centred on the "USD balance" line, and 44 dp, so it's easy to hit.
           Positioned(
             top: 8,
             right: 8,
@@ -447,15 +433,16 @@ class _CardTile extends StatelessWidget {
           Navigator.of(context)
               .push(MaterialPageRoute<void>(builder: (_) => const CardPage())),
       semanticsLabel: [
-        'Wiremit visa card ending $last4',
-        if (frozen) 'frozen',
-        if (ready) 'active',
+        'Wiremit Visa card ending $last4',
+        if (frozen) 'frozen' else if (ready) 'active',
       ].join('. '),
+      // A small copy of the card face: the brand colour in both themes, with
+      // the amber chip greyed while frozen.
       leading: Container(
         width: 36,
         height: 24,
         decoration: BoxDecoration(
-          color: frozen ? tokens.disabledFill : tokens.text,
+          color: tokens.brand,
           borderRadius: BorderRadius.circular(5),
         ),
         alignment: Alignment.bottomLeft,
@@ -464,15 +451,23 @@ class _CardTile extends StatelessWidget {
           width: 14,
           height: 3,
           decoration: BoxDecoration(
-            color: tokens.textSecondary,
+            color: frozen ? tokens.onBrandMuted : tokens.warning,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
       ),
-      pill: ready
-          ? WmStatusPill(label: "Active", tone: WmTone.success)
-          : const SizedBox.shrink(),
-      title: 'Wiremit card',
+      pill: switch ((ready, frozen)) {
+        (false, _) => const SizedBox.shrink(),
+        (true, true) => const WmStatusPill(
+          label: 'Frozen',
+          tone: WmTone.neutral,
+        ),
+        (true, false) => const WmStatusPill(
+          label: 'Active',
+          tone: WmTone.success,
+        ),
+      },
+      title: 'Wiremit Visa',
       detail: frozen ? 'Frozen · •• $last4' : 'Debit •• $last4',
     );
   }

@@ -4,7 +4,7 @@ import '../common/offline_exception.dart';
 import 'wallet.dart';
 
 abstract interface class WalletRepository {
-  /// The latest balance and rate. Throws [OfflineException] when the
+  /// The latest balance. Throws [OfflineException] when the
   /// service can't be reached.
   Future<Wallet> getWallet();
 }
@@ -40,9 +40,9 @@ class MockWalletRepository implements WalletRepository {
       holderFirstName: seeded.holderFirstName,
       holderLastName: seeded.holderLastName,
       balanceCents: seeded.balanceCents - _spentCents,
-      rate: seeded.rate,
       feeCents: seeded.feeCents,
       cardLast4: seeded.cardLast4,
+      cardExpiry: seeded.cardExpiry,
     );
   }
 }

@@ -7,14 +7,14 @@ import 'package:wm_test/core/models/card/wiremit_card.dart';
 import 'package:wm_ui/wm_ui.dart';
 
 import '../../../core/ui/snack.dart';
-import '../../confirm_pin.dart';
+import '../../otp/view/otp_page.dart';
 import '../bloc/card_cubit.dart';
 import '../wallet_text.dart';
 import 'wallet_result_page.dart';
 import 'wallet_sheet.dart';
 
-/// The Wmizi card: its picture, its phone-wallet status and the way to add
-/// it, freezing, and (later) the card number.
+/// The Wiremit Visa card: its picture, its phone-wallet status and the way
+/// to add it, freezing, and (later) the card number.
 ///
 /// Opened from Home's card tile, inside the Home tab. CardCubit is
 /// app-wide (see app.dart), so this screen only reads and asks it.
@@ -27,7 +27,7 @@ class CardPage extends StatefulWidget {
 
 class _CardPageState extends State<CardPage> {
   /// Adding, in the order the platforms expect:
-  /// 1. Wmizi checks it's really them: the PIN.
+  /// 1. Wiremit checks it's really them: a one-time code sent by SMS.
   /// 2. The wallet's own sheet: the card, the terms, Agree. Simulated.
   /// 3. The wallet answers, and a result page says what happened.
   Future<void> _add() async {
@@ -36,21 +36,13 @@ class _CardPageState extends State<CardPage> {
     final wallet = cubit.state.wallet;
     if (!cubit.state.canAdd || card == null || wallet == null) return;
 
-    final pin = await confirmPin(
+    // Full screen, over the tab bar, like the result pages. True only for
+    // the right code; back gives null and nothing is added.
+    final verified = await Navigator.of(
       context,
-      title: 'Enter your PIN',
-      message: 'We ask for it before your card goes into ${wallet.label}.',
-    );
-    if (!mounted) return;
-    switch (pin) {
-      case WmPinAccepted():
-        break;
-      case WmPinTooManyTries():
-        showSnack(context, 'Too many wrong PINs. Your card wasn’t added.');
-        return;
-      case null:
-        return; // Cancelled.
-    }
+      rootNavigator: true,
+    ).push(OtpPage.route(reason: 'before your card goes into ${wallet.label}'));
+    if (!mounted || verified != true) return;
 
     final agreed = await showSimulatedWalletSheet(
       context,
@@ -235,12 +227,12 @@ class _WalletSection extends StatelessWidget {
         // ask, just the reason.
         Text(
           'This phone has no wallet that can take cards, so there’s nothing '
-          'to add your Wmizi card to.',
+          'to add your Wiremit card to.',
           style: body,
         )
       else ...[
         Text(
-          'Add your Wmizi card to ${wallet.label} to pay in shops with '
+          'Add your Wiremit card to ${wallet.label} to pay in shops with '
           '${wallet.device}.',
           style: body,
         ),
@@ -309,8 +301,9 @@ class _WalletSection extends StatelessWidget {
 
 /// Apple's "row selector": a list row with the Apple Pay mark and "Add to
 /// Apple Wallet". Apple asks for this, not the Add to Apple Wallet button,
-/// whenever a screen comes before its sheet, and the PIN does. The mark is
-/// Apple's artwork, so a real release puts it where the wallet icon is.
+/// whenever a screen comes before its sheet, and the code check does. The
+/// mark is Apple's artwork, so a real release puts it where the wallet icon
+/// is.
 class _AppleWalletRow extends StatelessWidget {
   const _AppleWalletRow({required this.adding, required this.onPressed});
 

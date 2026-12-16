@@ -5,7 +5,6 @@ class WalletDto {
     required this.holderLastName,
     required this.currency,
     required this.balanceCents,
-    required this.rate,
     required this.feeCents,
     required this.cardLast4,
   });
@@ -16,7 +15,6 @@ class WalletDto {
       'holderLastName': final String holderLastName,
       'currency': final String currency,
       'balanceCents': final int balanceCents,
-      'rate': final String rate,
       'feeCents': final int feeCents,
       'cardLast4': final String cardLast4,
     }) {
@@ -25,7 +23,6 @@ class WalletDto {
         holderLastName: holderLastName,
         currency: currency,
         balanceCents: balanceCents,
-        rate: rate,
         feeCents: feeCents,
         cardLast4: cardLast4,
       );
@@ -37,35 +34,33 @@ class WalletDto {
   final String holderLastName;
   final String currency;
   final int balanceCents;
-  final String rate;
   final int feeCents;
   final String cardLast4;
 }
 
-/// Tendai's USD wallet: the balance, today's rate and fee, and the Wiremit
+/// Tendai's USD wallet: the balance, the transfer fee, and the Wiremit Visa
 /// debit card that spends from it.
+///
+/// There's no exchange rate: the wallet holds US dollars and transfers are
+/// sent in US dollars, so nothing is converted.
 final class Wallet {
   const Wallet({
     required this.holderFirstName,
     required this.holderLastName,
     required this.balanceCents,
-    required this.rate,
     required this.feeCents,
     required this.cardLast4,
   });
 
   final String holderFirstName;
   final String holderLastName;
+
+  /// In US cents.
   final int balanceCents;
 
-  /// Today's USD rate, like "1.2684".
-  final String rate;
-
-  /// The flat fee per transfer, in pence.
+  /// The flat fee per transfer, in US cents.
   final int feeCents;
   final String cardLast4;
-
-  int get balanceUsdCents => balanceCents;
 
   /// "TM".
   String get initials => [holderFirstName, holderLastName]
@@ -79,7 +74,6 @@ final class Wallet {
       other.holderFirstName == holderFirstName &&
       other.holderLastName == holderLastName &&
       other.balanceCents == balanceCents &&
-      other.rate == rate &&
       other.feeCents == feeCents &&
       other.cardLast4 == cardLast4;
 
@@ -88,7 +82,6 @@ final class Wallet {
     holderFirstName,
     holderLastName,
     balanceCents,
-    rate,
     feeCents,
     cardLast4,
   );
@@ -103,7 +96,6 @@ extension WalletDtoMapping on WalletDto {
       holderFirstName: holderFirstName,
       holderLastName: holderLastName,
       balanceCents: balanceCents,
-      rate: rate,
       feeCents: feeCents,
       cardLast4: cardLast4,
     );

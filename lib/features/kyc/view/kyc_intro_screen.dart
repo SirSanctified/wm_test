@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wm_ui/wm_ui.dart';
 
+import '../../../core/ui/illustration.dart';
 import '../../kyc/kyc_flow.dart';
 import '../../onboarding/widgets/onboarding_header.dart';
-import '../../../utils.dart';
 import 'kyc_document_screen.dart';
 
 /// Step 4 of 4. A placeholder so the flow runs end to end; the identity
@@ -41,7 +41,9 @@ class KycIntroPage extends StatelessWidget {
                       AspectRatio(
                         aspectRatio: 342 / 112,
                         child: Image.asset(
-                          themedAsset(context, 'kyc_intro.png'),
+                          Illustration.kycIntro.assetFor(
+                            Theme.of(context).brightness,
+                          ),
                           excludeFromSemantics: true,
                           fit: BoxFit.contain,
                         ),

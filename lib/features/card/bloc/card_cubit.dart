@@ -10,11 +10,11 @@ import 'card_state.dart';
 
 export 'card_state.dart';
 
-/// The Rwizi card for the whole app: Home's tile and the card screen.
+/// The Wiremit Visa card for the whole app: Home's tile and the card screen.
 ///
 /// App-wide, like IdentityCubit, so adding keeps going if the person leaves
-/// the card screen, and Home shows "Adding…" meanwhile. The PIN and the
-/// wallet's own sheet come before addToWallet, on the card screen: they're
+/// the card screen, and Home shows "Adding…" meanwhile. The SMS code and
+/// the wallet's own sheet come before addToWallet, on the card screen: they're
 /// conversations with the person, not state.
 class CardCubit extends Cubit<CardState> {
   CardCubit({required this._cards, required this._wallets})
@@ -70,7 +70,8 @@ class CardCubit extends Cubit<CardState> {
   /// Asks the wallet to add the card. Returns null when adding can't start
   /// (see CardState.canAdd), otherwise the wallet's answer.
   ///
-  /// The caller has already checked the PIN and shown the wallet's sheet.
+  /// The caller has already checked the SMS code and shown the wallet's
+  /// sheet.
   Future<WalletAddResult?> addToWallet() async {
     final card = state.card;
     if (!state.canAdd || card == null) return null;

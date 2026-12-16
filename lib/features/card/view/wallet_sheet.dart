@@ -81,7 +81,7 @@ class SimulatedWalletSheet extends StatelessWidget {
           ),
           const SizedBox(height: WmSize.sm),
           Text(
-            '${card.holderName} · Rwizi debit •• ${card.last4}',
+            '${card.holderName} · Wiremit Visa debit •• ${card.last4}',
             textAlign: TextAlign.center,
             style: WmType.body.copyWith(color: tokens.text),
           ),
@@ -97,12 +97,12 @@ class SimulatedWalletSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Rwizi card terms',
+                    'Wiremit card terms',
                     style: WmType.body.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: WmSize.xxs),
                   Text(
-                    'By adding this card, you agree that Rwizi can share '
+                    'By adding this card, you agree that Wiremit can share '
                     'your card details with ${wallet.label} so you can pay '
                     'with ${wallet.device}. Your balance and limits stay the '
                     'same.',
@@ -118,7 +118,7 @@ class SimulatedWalletSheet extends StatelessWidget {
           const SizedBox(height: WmSize.sm),
           Text(
             'Simulated: on a real phone, ${wallet.label} shows this sheet '
-            'and Rwizi can’t change it.',
+            'and Wiremit can’t change it.',
             textAlign: TextAlign.center,
             style: WmType.caption.copyWith(
               fontWeight: FontWeight.w600,
